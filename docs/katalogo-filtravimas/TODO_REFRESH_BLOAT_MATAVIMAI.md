@@ -9,18 +9,18 @@ cron patikrų, ir tik tada pasirinkti cron dažnį, timeout bei cache galiojimą
 
 ## Kas jau žinoma
 
-- Cron grafikas yra `*/5 * * * *`, bet šiuo metu sustabdytas. Jo dažnio dar
-  nekeisti.
+- Cron grafikas yra `*/5 * * * *`. Jis buvo laikinai sustabdytas matavimui ir
+  2026-10-17 21:20 UTC vėl įjungtas nekeičiant grafiko.
 - Ankstesniame 14 dienų reporto lange buvo 2 212 paleidimų. Tuomet paskutiniuose 60 paleidimų 59
   truko bent 295 s; `cron.job_run_details` neatskleidžia funkcijos JSON statuso.
-- Paskutinis patvirtintas pilnas refresh truko 324.124 s. Ankstesnė state
+- Prieš optimizuoto ciklo matavimą patvirtintas pilnas refresh truko 324.124 s. Ankstesnė state
   momentinė būsena turėjo vienos versijos tarpą (`requested_version=3240`,
   `completed_version=3239`); dabartinė būsena pateikta žemiau.
 - `clean` šaka neperrefreshina MV, todėl ji negali tiesiogiai sukurti dead
   tuples didžiuosiuose read modeliuose. Esami dead-tuple skaičiai ir statistikos
   neparodo bloat prieaugio vienam konkrečiam refresh.
 - Fazių logavimo žymekliai yra DB funkcijose, bet `docker logs` per 24 h ir
-  200 h jų nerado. Cron dažnio, timeout ir cache TTL pasirinkimas atviras.
+  200 h jų nerado. Toliau naudotos į DB išliekančios fazių metrikos.
 
 ## 2026-10-18 patikros rezultatai
 
@@ -39,18 +39,19 @@ cron patikrų, ir tik tada pasirinkti cron dažnį, timeout bei cache galiojimą
   reikšmės buvo `true`, o tiesioginis `pg_current_logfile()` iškvietimas pavyko
   ir grąžino `NULL` (kai `logging_collector=off`). Ankstesnis `permission denied`
   įrašas aukščiau yra istorinė būsena iki teisės suteikimo.
-- Cron vis dar sustabdytas: `schedule='*/5 * * * *'`, `active=false`.
+- Prieš 21:20 UTC grąžinimą cron buvo sustabdytas: `schedule='*/5 * * * *'`, `active=false`.
   Slenkančiame 14 dienų lange rasti 2208 `succeeded` ir 1 `failed` paleidimai;
   paskutiniai devyni sėkmingi cron įrašai truko apie 300 s, tačiau cron būsena
   neatskleidžia funkcijos grąžinto JSON rezultato. Paskutinio įrašo
   `return_message='job canceled'`.
-- Būsena dabar `requested_version=3241`, `completed_version=3239`,
+- Prieš vienkartinį matavimą būsena buvo `requested_version=3241`, `completed_version=3239`,
   `last_status=pending`. Paskutinis išsaugotas pilno ciklo laikas: 324124 ms.
 - Dabartinė DB `catalog_facets_cache` neturi laiku paremto TTL: įrašai
   naudojami iki refresh metu atliekamo ištrynimo. Worker cache šviežumas yra
   5 min., o klaidos atveju jis gali pateikti iki 24 val. senumo atsakymą.
   Naršyklės facet cache TTL taip pat 5 min. DB invalidavimas neišvalo Worker
-  arba naršyklės cache, tad po refresh senas atsakymas gali likti 5 min.
+  arba naršyklės cache. Šių dviejų 5 min. sluoksnių galiojimas gali susidėti;
+  vien DB refresh nesuteikia 5 min. garantijos naudotojo ekranui.
 - `n_dead_tup` yra statistinis įvertis. Dabartinė viena momentinė lentelių
   statistika neįrodo nei fizinio bloat dydžio, nei vieno refresh prieaugio.
   Prieš/po ciklo reikia išsaugoti
@@ -96,7 +97,7 @@ cron patikrų, ir tik tada pasirinkti cron dažnį, timeout bei cache galiojimą
 - Codex 21:15:20 UTC paėmė [po matavimą](20261018_catalog_refresh_bloat_after.json).
   `stats_reset_at` abiejose kopijose `NULL`, nė vieno stebimo MV heap dydis
   nepadidėjo. `catalog_items_read` `n_dead_tup` įvertis pakilo nuo 0 iki
-  13 975, o jo heap ir indeksų dydžiai nepakito. `catalog_size_facets_read`
+  14 235, o jo heap ir indeksų dydžiai nepakito. `catalog_size_facets_read`
   indeksai padidėjo 8 192 baitais; dviejų mažų cache lentelių bendras dydis
   padidėjo 49 152 ir 24 576 baitais. Taigi realus refresh sukūrė dead tuple
   įvertį, bet vienas ciklas neįrodo fizinio MV bloat augimo. Šie statistikos
@@ -129,6 +130,64 @@ cron patikrų, ir tik tada pasirinkti cron dažnį, timeout bei cache galiojimą
   stebėsenos kopijos tiesiai prieš ir po šio cron darbo papildomai parodė
   nulinius `n_tup_ins`, `n_tup_upd`, `n_tup_del`, `n_dead_tup` ir visų dydžių
   pokyčius kiekviename iš šešių stebimų katalogo objektų.
+
+## 2026-10-17 21:20–2026-10-18 08:58 UTC natūralių ciklų stebėjimas
+
+- [15 s dažnio tik skaitymo stebėsena](../../scripts/benchmarks/catalog_refresh_bloat_watch.py)
+  nuo 21:20:33 iki 22:50:54 UTC išsaugojo 347 kopijas be užklausų klaidų.
+  [Suporuotų ciklų duomenyse](20261018_catalog_refresh_sampled_cycle_deltas.json)
+  yra 6 natūralūs `refreshed` ir 12 `clean` ciklų, kuriems turima kopija
+  griežtai prieš pradžią ir po pabaigos. Vėlesniems 35 sunkiems ciklams
+  tokios poros nesurinktos; jų trukmės ir fazės vertinamos atskirai.
+- Visuose 6 suporuotuose `refreshed` cikluose `catalog_items_read`
+  `n_dead_tup` įvertis padidėjo atitinkamai 18 079, 9 832, 2 049, 140,
+  6 676 ir 5 607. Visų šešių šio MV heap, indeksų ir bendro failų dydžio
+  pokytis buvo 0 baitų. Suporuotuose 12 `clean` ciklų keturių didžiųjų MV
+  eilučių rašymo skaitikliai, `n_dead_tup` ir failų dydžiai nepakito.
+  Taigi sunkių ciklų metu atsiranda negyvų eilučių įvertis, tačiau šiame
+  stebėjimo lange pagrindinio MV failai neaugo; `clean` nesukėlė jo churn.
+- [Visos nakties DB metrikose](20261018_catalog_refresh_overnight_metrics.json)
+  nuo cron įjungimo iki 08:58 UTC yra 140 natūralių paleidimų:
+  41 `refreshed`, 99 `clean`, 0 `busy`, 0 `failed`; visi 140 cron istorijoje
+  pažymėti `succeeded`. Sunkių ciklų mediana 126,494 s, 95-asis procentilis
+  177,916 s, maksimumas 197,624 s. `clean` mediana 4 ms, 95-asis
+  procentilis 21,1 ms, maksimumas 176 ms. Timeout nefiksuota; net
+  ilgiausias sunkus ciklas baigėsi 102,376 s prieš esamą 300 s ribą.
+- Lėčiausios vidutinės fazės per 41 `refreshed`: `catalog_item_facet_values_read`
+  58,375 s, `catalog_items_read` 30,839 s ir `catalog_size_facets_read`
+  26,876 s. 08:58 UTC `requested_version=completed_version=3282`,
+  `last_error=NULL`, cron vis dar aktyvus su tuo pačiu penkių minučių grafiku.
+  State lentelės `last_duration_ms=119509` yra paskutinio sunkaus refresh
+  trukmė, o ne tuo metu buvusio `clean` darbo trukmė.
+- Palyginus tikrąjį 21:11 UTC prieš matavimą su 08:58 UTC galiniu tašku,
+  `catalog_items_read` bendras failų dydis sumažėjo 155 648 baitais
+  (nuo 6 605 529 088 iki 6 605 373 440), indeksų dydis nepakito,
+  `autovacuum_count` pakilo nuo 361 iki 391, galinis `n_dead_tup` įvertis 0.
+  `catalog_item_facet_values_read` padidėjo 73 728 baitais (0,016 %),
+  `catalog_size_facets_read` 196 608 baitais (0,197 %). Šie nedideli
+  pokyčiai nėra spartaus failų augimo požymis per šį 11 h 47 min. langą.
+  `n_dead_tup` nėra tiesioginis fizinio bloat matas; `stats_reset_at` SQL
+  prieš/po ir galinėje kopijose yra `NULL`, o 15 s stebėsenos faile šio lauko
+  nėra. Todėl vien pagal jį statistikos atstatymo atmesti
+  negalima. Stebėti skaitikliai buvo monotoniški, o failų dydžiai matuoti
+  tiesiogiai.
+
+## Sprendimas pagal surinktus matavimus
+
+- Palikti aktyvų `*/5 * * * *` cron grafiką ir esamą 5 min.
+  `statement_timeout`: 99 tušti patikrinimai truko milisekundes, didžiųjų MV
+  nerašė, o visi 41 natūralūs sunkūs ciklai tilpo į ribą. Ankstesnį 324,124 s
+  ciklą laikyti priežastimi toliau stebėti 95-ąjį procentilį, maksimumą,
+  `failed`/`busy` skaičių ir versijų atsilikimą; didinti timeout ar retinti
+  grafiką tik atsiradus naujiems duomenims.
+- DB `catalog_facets_cache` palikti invaliduojamą po sėkmingo refresh,
+  Worker ir naršyklės cache palikti po 5 min. Dabartinis DB, Worker ir
+  naršyklės sluoksniavimas nesuteikia griežtos 5 min. šviežumo garantijos.
+  Jei produktui reikalinga tokia garantija, reikės atskiro invalidavimo arba
+  versijavimo sprendimo ir jo naudotojo scenarijaus testo.
+- Atskirai vertinti esamą maždaug 6,6 GB `catalog_items_read` užimamą vietą,
+  jei tikslas yra susigrąžinti jau užimtą diską: šie matavimai nerodo spartaus
+  naujo augimo, bet nenustato, kiek senų puslapių yra fiziškai tušti.
 
 ## TODO: vykdymo seka
 
@@ -165,8 +224,8 @@ cron patikrų, ir tik tada pasirinkti cron dažnį, timeout bei cache galiojimą
   paleisti [ciklo patikrą](../../supabase/tests/verify_catalog_refresh_measurement_after_cycle_read_only.sql)
   bei [metrikų santrauką](../../supabase/tests/diagnose_catalog_refresh_metrics_read_only.sql).
   Codex atliko tik skaitymo patikras ir išsaugojo po matavimą bei 9 fazes.
-  Cron tebėra sustabdytas; jo ankstesnė istorija patikrinta per tik skaitymo
-  jungtį. Tolimesniam stebėjimui parengta
+  Tuo metu cron dar buvo sustabdytas; jo ankstesnė istorija patikrinta per tik
+  skaitymo jungtį. Tolimesniam stebėjimui parengta
   [cron istorijos užklausa](../../supabase/tests/diagnose_catalog_refresh_run_history_read_only.sql).
 - [x] TODO 9. SQL Editor vieną kartą paleisti
   [apsaugotą cron grąžinimą](../../supabase/migrations/manual/20261018_resume_catalog_refresh_for_metrics.sql).
@@ -175,11 +234,15 @@ cron patikrų, ir tik tada pasirinkti cron dažnį, timeout bei cache galiojimą
   komanda, timeout ir cache TTL nesikeičia. Po to atlikti atskirą
   [tik skaitymo patikrą](../../supabase/tests/verify_catalog_refresh_metrics_cron_resumed_read_only.sql).
   **Pritaikyta VPS ir atskirai patikrinta per `codex_reader`.**
-- [ ] TODO 10. Po cron grąžinimo surinkti bent kelis natūralius `refreshed`
+- [x] TODO 10. Po cron grąžinimo surinkti bent kelis natūralius `refreshed`
   ciklus ir `clean`/`busy` bei timeout pasiskirstymą, kiekvienam sunkiajam
-  ciklui išsaugant prieš/po statistiką. Codex skaitymo patikras atlieka pats;
+  ciklui pasirinktame stebėjimo lange išsaugant prieš/po statistiką. Codex
+  skaitymo patikras atliko pats;
   ribota 15 s dažnio [tik skaitymo stebėsena](../../scripts/benchmarks/catalog_refresh_bloat_watch.py)
-  rašo vietines kopijas į `artifacts/catalog_refresh_bloat_watch_20261018.jsonl`.
-- [ ] TODO 11. Pagal išmatuotą trukmių pasiskirstymą, autovacuum ir failų
-  dydžio pokytį siūlyti cron grafiką, timeout ir cache galiojimą. Iki tol jų
-  parametrų nekeisti.
+  išsaugojo vietines kopijas į `artifacts/catalog_refresh_bloat_watch_20261018.jsonl`.
+  Šeši sunkūs ir dvylika `clean` ciklų turi poras; dar 35 sunkūs ciklai turi
+  tik DB trukmių bei fazių metrikas.
+- [x] TODO 11. Pagal išmatuotą trukmių pasiskirstymą, autovacuum ir failų
+  dydžio pokytį pasiūlyti cron grafiką, timeout ir cache galiojimą.
+  Aukščiau pateiktas sprendimas palikti esamus parametrus; papildomų VPS
+  pakeitimų šiam matavimui nereikia.

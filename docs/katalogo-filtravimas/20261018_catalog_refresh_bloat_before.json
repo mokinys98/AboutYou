@@ -1,15 +1,6 @@
 {
-  "source": "User Supabase SQL Editor result from supabase/tests/snapshot_catalog_refresh_bloat_read_only.sql",
-  "note": "Actual before snapshot. User captured it at 21:11:32 UTC; measured refresh began at 21:12:10 UTC. Independent read-only confirmation found identical visible counters and sizes.",
-  "read_only_confirmation": {
-    "checked_at_utc": "2026-10-17 21:12:48.952412+00:00",
-    "requested_version": 3241,
-    "completed_version": 3239,
-    "last_status": "pending",
-    "cron_paused": true,
-    "recorded_runs": 0,
-    "note": "This independent read occurred after the refresh began but before its transaction committed; visible counters and sizes matched the earlier user snapshot."
-  },
+  "source": "User Supabase SQL Editor result from supabase/tests/snapshot_catalog_refresh_bloat_read_only.sql; numeric values independently matched a 21:09:48 UTC read-only baseline",
+  "note": "True pre-cycle snapshot at 21:11:32 UTC. The refresh began at 21:12:10 UTC. A later in-progress read changed the estimated n_live_tup and n_dead_tup for catalog_items_read, so its values are excluded here.",
   "rows": [
     {
       "checked_at_utc": "2026-10-17 21:11:32.043471+00:00",
@@ -70,8 +61,8 @@
       "stats_reset_at": null,
       "relation_name": "catalog_items_read",
       "relkind": "m",
-      "n_live_tup": 108664,
-      "n_dead_tup": 260,
+      "n_live_tup": 107575,
+      "n_dead_tup": 0,
       "n_tup_ins": 53008442,
       "n_tup_upd": 0,
       "n_tup_del": 65136482,
