@@ -3,8 +3,9 @@ import type { CollectionResult } from "@catalog/aboutyou-provider";
 export type CatalogCollectionDecision = {
   accepted: boolean;
   reconciliationEligible: boolean;
-  quality: "exact" | "coverage_accepted" | "rejected";
+  quality: "exact" | "coverage_accepted" | "visible_total_accepted" | "rejected";
   coverage: number | null;
+  completionTotal: number | null;
   issue: string | null;
 };
 
@@ -17,7 +18,7 @@ export function catalogCollectionDecision(result: CollectionResult, limit: numbe
     ? result.products.length / result.expectedTotal
     : null;
   const rejected = (issue: string): CatalogCollectionDecision => ({
-    accepted: false, reconciliationEligible: false, quality: "rejected", coverage, issue
+    accepted: false, reconciliationEligible: false, quality: "rejected", coverage, completionTotal: null, issue
   });
 
   if (result.rateLimited) return rejected(result.error || "ABOUT YOU limited requests (HTTP 403/429).");
@@ -28,12 +29,27 @@ export function catalogCollectionDecision(result: CollectionResult, limit: numbe
     return rejected(`Collection limit reached: ${result.products.length}/${result.expectedTotal} (limit ${limit}).`);
   }
   if (result.products.length >= result.expectedTotal && result.complete) {
-    return { accepted: true, reconciliationEligible: true, quality: "exact", coverage, issue: null };
+    return { accepted: true, reconciliationEligible: true, quality: "exact", coverage, completionTotal: result.expectedTotal, issue: null };
   }
+  const exhausted = result.mode === "direct-stream" && result.terminationReason === "stream-exhausted";
   const acceptedCount = Math.ceil(result.expectedTotal * CATALOG_ACCEPTED_COVERAGE);
-  if (result.mode === "direct-stream" && result.terminationReason === "stream-exhausted" &&
-      result.products.length >= acceptedCount) {
-    return { accepted: true, reconciliationEligible: false, quality: "coverage_accepted", coverage, issue: null };
+  if (exhausted && result.products.length >= acceptedCount) {
+    return { accepted: true, reconciliationEligible: false, quality: "coverage_accepted", coverage, completionTotal: result.expectedTotal, issue: null };
+  }
+
+  const visibleTotal = result.visibleTotal;
+  if (exhausted && (!result.error || result.sourceCountMismatch === true) && result.normalizationRejected === 0 &&
+      typeof visibleTotal === "number" && Number.isSafeInteger(visibleTotal) &&
+      visibleTotal > 0 && visibleTotal < result.expectedTotal &&
+      result.products.length >= Math.ceil(visibleTotal * CATALOG_ACCEPTED_COVERAGE)) {
+    return {
+      accepted: true,
+      reconciliationEligible: false,
+      quality: "visible_total_accepted",
+      coverage,
+      completionTotal: visibleTotal,
+      issue: null
+    };
   }
   return rejected(result.error || `Incomplete collection: ${result.products.length}/${result.expectedTotal}.`);
 }

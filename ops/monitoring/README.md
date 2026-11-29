@@ -33,3 +33,14 @@ The Node Exporter network collectors are disabled because it runs in an isolated
 ## Private access
 
 Keep the published ports bound to `127.0.0.1`. In the SSH client, forward local port `3001` to remote `127.0.0.1:3001` to use Grafana at `http://127.0.0.1:3001`. To inspect Prometheus directly, also forward local port `9090` to remote `127.0.0.1:9090`.
+
+## Katalogo perspėjimų diegimas
+
+VPS monitorius kas penkias minutes per savo esamą DB prisijungimą nuskaito katalogo būseną. Node Exporter perskaito tik skaitines metrikas iš `/var/lib/aboutyou-monitor/metrics`, o Prometheus vertina [taisykles](catalog-alerts.yml). Naujų perspėjimų būsenos rodomos skiltyje **Alerting → Alert rules → Prometheus**. Esamas VPS monitorius el. paštu praneša apie savo patikrų būsenos pokyčius. Naujoms taisyklėms el. pristatymas nesukonfigūruotas.
+
+Rinkimo eilės neveiklumo riba yra 8 valandos, nes tikslai po užbaigto ciklo gali planuotai laukti 6 valandas. Septynių dienų aprėpties taisyklė signalizuoja, kai eilė juda, bet per mažai tikslų užbaigia sėkmingą ciklą.
+
+1. **TODO 1.** Pakeisk VPS failą `/usr/local/sbin/aboutyou-vps-monitor` nauja [monitoriaus versija](../../scripts/migration/vps-monitor.sh). Naudok LF eilučių pabaigas, išlaikyk `root:root` ir teises `0750`. Sulauk reguliaraus penkių minučių paleidimo ir patikrink, ar `/var/lib/aboutyou-monitor/metrics/aboutyou-catalog.prom` atsirado metrikų failas. Tai patvirtins, kad DB rodikliai nuskaitomi ir failas paruoštas Node Exporter.
+2. **TODO 2.** Į `/srv/monitoring` perkelk atnaujintus `compose.yaml`, `prometheus.yml`, `catalog-alerts.yml` ir `grafana/provisioning/datasources/prometheus.yaml`. Iš to katalogo vykdyk `docker compose run --rm --no-deps --entrypoint /bin/promtool prometheus check config /etc/prometheus/prometheus.yml`. Taip patikrinsi konfigūraciją ir taisykles prieš paleisdamas servisus.
+3. **TODO 3.** Vykdyk `docker compose up -d --force-recreate node-exporter prometheus grafana`. Servisai perskaitys naują konfigūraciją, o metrikų istorija ir Grafana skydeliai išliks esamuose Docker tomuose.
+4. **TODO 4.** Grafana **Explore** paleisk `time() - aboutyou_catalog_metrics_timestamp_seconds`. Vertė turėtų periodiškai grįžti prie nulio ir įprastai būti mažesnė nei 360 s. **Alert rules → Prometheus** patikrink abi `aboutyou` grupes. Kol septynių dienų pilnų ciklų aprėptis mažesnė nei 80 %, jos perspėjimas po 30 min. turi pereiti į **Firing**.

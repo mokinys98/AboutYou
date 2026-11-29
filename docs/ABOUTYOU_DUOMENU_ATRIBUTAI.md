@@ -8,6 +8,49 @@ Dabartinis sinchronizatorius prekes renka pirmiausia iš ABOUT YOU katalogo vidi
 
 Produkto detalės tikrinamos atskiru valandiniu jobu. Iš produkto HTML `data-tadarida-initial-state` paimamas tik `ArticleDetailService/GetProductBulk` atsakymas, o kiekvienam produktui DB laikoma viena naujausia sanitizuota raw JSON kopija. Dydis ir forma, išmatavimai, medžiagų sudėtis, dizainas, spalvų variantai ir dydžių prieinamumas saugomi atskirame autoritetingame modelyje; fallback reikšmės į jį nepatenka.
 
+## 2026-10-17 katalogo proceso schema
+
+```mermaid
+flowchart LR
+  subgraph SURINKIMAS["Duomenų surinkimas"]
+    CF["Cloudflare: katalogo workflow kas 15 min."] --> GHA["GitHub Actions: sync-catalog"]
+    GHA --> Q["Sync queue: dirba iki 10 min."]
+    Q --> SRC["Produktų ir metaduomenų šaltinio lentelės"]
+    Q -->|po darbo, jei buvo įrašų| REQ["Refresh prašymas: requested_version + 1"]
+    META["Metaduomenų workflow: kas valandą"] --> SRC
+    META -->|jei pakeitė duomenis| REQ
+  end
+
+  subgraph DB["Supabase read model refresh"]
+    CRON["pg_cron: grafikas kas 5 min.; dabar pristabdytas"] --> PROC["process_catalog_items_read_refresh()"]
+    REQ --> PROC
+    PROC --> PENDING{"Yra neapdorotų pakeitimų?"}
+    PENDING -->|ne| CLEAN["clean: nieko sunkaus nedaro"]
+    PENDING -->|taip| LOCK["Advisory lock apsaugo nuo dviejų refresh vienu metu"]
+    LOCK --> R1["Atnaujinti catalog_items_read"]
+    R1 --> R2["ANALYZE ir atnaujinti facet read modelius"]
+    R2 --> R3["Atnaujinti optimizuotą dydžių MV"]
+    R3 --> R4["Atnaujinti effective dydžių narystę"]
+    R4 --> R5["Perskaičiuoti size cache, išvalyti ir pašildyti facet cache"]
+    R5 --> DONE["completed_version pasiveja apdorotą versiją"]
+  end
+
+  subgraph SVETAINE["Vartotojo užklausa"]
+    USER["Vartotojas atidaro katalogą / keičia filtrą"] --> WEB["Web: produktų ir facetų užklausos"]
+    WEB --> APIP["API /v1/catalog"]
+    WEB --> APIF["API /v1/catalog/facets"]
+    APIP --> VIEW["catalog_items_read_with_lpl"]
+    APIF --> RPC["catalog_facets_cached(filters)"]
+    RPC --> CACHE["DB facet cache; miss atveju perskaičiuojama"]
+    VIEW --> EDGE["API Edge cache"]
+    CACHE --> EDGE
+    EDGE --> UI["Produktai ir filtrai rodomi vartotojui"]
+    UI --> LOCAL["Naršyklės facet cache: 5 min."]
+  end
+
+  SRC --> R1
+```
+
 ## Kaip dabar gaunamos prekės
 
 1. `apps/sync/src/index.ts` paima aktyvius `sync_targets` įrašus. Leidžiami tik `https://aboutyou.lt` ir jo subdomenų URL.

@@ -1,0 +1,125 @@
+groups:
+  - name: aboutyou-catalog
+    interval: 1m
+    rules:
+      - alert: AboutYouCatalogMetricsStale
+        expr: |
+          time() - aboutyou_catalog_metrics_timestamp_seconds > 900
+          or absent(aboutyou_catalog_metrics_timestamp_seconds)
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: Katalogo metrikos vėluoja arba negaunamos
+          description: Patikrink VPS monitoriaus žurnalą ir Node Exporter textfile rinktuvą.
+
+      - alert: AboutYouCatalogCollectionStopped
+        expr: |
+          time() - aboutyou_catalog_collection_last_progress_timestamp_seconds > 28800
+          and on (job, instance) (time() - aboutyou_catalog_metrics_timestamp_seconds <= 900)
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: Katalogo rinkimo eilėje daugiau nei 8 valandas nėra veiklos
+          description: Patikrink Cloudflare cron, GitHub Actions ir katalogo užduočių eilę.
+
+      - alert: AboutYouCatalogCoverageLow
+        expr: |
+          aboutyou_catalog_targets_full_success_7d / aboutyou_catalog_targets_enabled < 0.8
+          and on (job, instance) (time() - aboutyou_catalog_metrics_timestamp_seconds <= 900)
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: Per 7 dienas pilną ciklą užbaigė mažiau nei 80 % katalogo tikslų
+          description: Patikrink dalinių ciklų priežastis ir tikslus be naujo sėkmingo ciklo.
+
+      - alert: AboutYouCatalogCollectionTimeouts
+        expr: |
+          aboutyou_catalog_collection_task_timeouts_1h >= 3
+          and on (job, instance) (time() - aboutyou_catalog_metrics_timestamp_seconds <= 900)
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Bent 3 rinkimo užduotys per valandą turi PostgreSQL statement timeout
+          description: Sutikrink catalog_queue_batch_failed ir PostgreSQL apkrovą tuo pačiu laiku.
+
+      - alert: AboutYouCatalogPublishBacklog
+        expr: |
+          aboutyou_catalog_refresh_pending_versions > 0
+          and on (job, instance) (time() - aboutyou_catalog_metrics_timestamp_seconds <= 900)
+        for: 15m
+        labels:
+          severity: critical
+        annotations:
+          summary: Bent 15 minučių matuojamas katalogo versijų atsilikimas
+          description: Patikrink katalogo refresh fazes ir requested_version bei completed_version.
+
+      - alert: AboutYouCatalogRefreshFailed
+        expr: |
+          aboutyou_catalog_refresh_failures_30m > 0
+          and on (job, instance) (time() - aboutyou_catalog_metrics_timestamp_seconds <= 900)
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Per 30 minučių nepavyko bent vienas katalogo publikavimas
+          description: Patikrink catalog_refresh_runs lentelę ir ar kitas ciklas publikavo tą pačią versiją.
+
+      - alert: AboutYouCatalogRefreshSlow
+        expr: |
+          aboutyou_catalog_refresh_max_duration_seconds_30m > 240
+          and on (job, instance) (time() - aboutyou_catalog_metrics_timestamp_seconds <= 900)
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Katalogo publikavimas viršijo 240 sekundžių
+          description: Pagal fazių laikus nustatyk, kuris materializuotas vaizdas artėja prie 300 s ciklo limito.
+
+      - alert: AboutYouCatalogReadHeapGrowth
+        expr: |
+          aboutyou_catalog_items_read_heap_bytes > 4 * 1024 * 1024 * 1024
+          and on (job, instance) (time() - aboutyou_catalog_metrics_timestamp_seconds <= 900)
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: Katalogo skaitymo lentelės heap viršija 4 GiB
+          description: Palygink heap dydį, aktyvių ir negyvų eilučių įverčius bei autovacuum istoriją.
+
+  - name: aboutyou-infrastructure
+    interval: 1m
+    rules:
+      - alert: AboutYouPostgresUnavailable
+        expr: pg_up{job="postgres"} == 0 or absent(pg_up{job="postgres"})
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: PostgreSQL metrikų agentas nepasiekia DB arba metrikos dingo
+          description: Palygink pg_up, up ir PostgreSQL eksporterio žurnalą.
+
+      - alert: AboutYouVpsRootDiskLow
+        expr: |
+          node_filesystem_avail_bytes{job="node",mountpoint="/"}
+          / node_filesystem_size_bytes{job="node",mountpoint="/"} < 0.20
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: VPS pagrindiniame diske liko mažiau nei 20 % laisvos vietos
+          description: Patikrink PostgreSQL, atsarginių kopijų ir Docker diskų naudojimą.
+
+      - alert: AboutYouVpsMemoryLow
+        expr: |
+          node_memory_MemAvailable_bytes{job="node"}
+          / node_memory_MemTotal_bytes{job="node"} < 0.10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: VPS liko mažiau nei 10 % pasiekiamos RAM
+          description: Patikrink swap aktyvumą ir atskirų procesų atmintį.

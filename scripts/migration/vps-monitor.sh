@@ -166,6 +166,133 @@ else
 fi
 
 psql_cmd=(docker exec supabase-db psql -v ON_ERROR_STOP=1 -At -U postgres -d postgres)
+
+export_catalog_metrics() {
+  local metrics_dir="$state_dir/metrics"
+  local metrics_file="$metrics_dir/aboutyou-catalog.prom"
+  local metrics_tmp=""
+  local metrics_sql
+  local metrics_output
+
+  if ! install -d -m 0755 "$metrics_dir" 2>/dev/null; then
+    printf 'WARN catalog metrics export could not prepare metrics directory\n' >&2
+    return 0
+  fi
+
+  metrics_sql="$(cat <<'SQL'
+BEGIN READ ONLY;
+SET LOCAL statement_timeout = '4s';
+WITH params AS (
+  SELECT statement_timestamp() AS observed_at
+), metrics AS (
+  SELECT
+    floor(extract(epoch FROM params.observed_at))::bigint::text AS metrics_timestamp_seconds,
+    coalesce((
+      SELECT floor(extract(epoch FROM max(task.updated_at)))::bigint
+      FROM public.catalog_collection_tasks task
+    ), 0)::text AS collection_last_progress_timestamp_seconds,
+    (
+      SELECT count(*)::bigint
+      FROM public.sync_targets target
+      WHERE target.enabled
+    )::text AS targets_enabled,
+    (
+      SELECT count(*)::bigint
+      FROM public.sync_targets target
+      WHERE target.enabled
+        AND target.last_success_at >= params.observed_at - interval '7 days'
+    )::text AS targets_full_success_7d,
+    (
+      SELECT count(DISTINCT task.id)::bigint
+      FROM public.catalog_collection_tasks task
+      WHERE task.updated_at >= params.observed_at - interval '1 hour'
+        AND position('statement timeout' IN lower(coalesce(task.last_error, ''))) > 0
+    )::text AS collection_task_timeouts_1h,
+    greatest(state.requested_version - state.completed_version, 0)::text AS refresh_pending_versions,
+    (
+      SELECT count(*)::bigint
+      FROM public.catalog_refresh_runs run
+      WHERE run.outcome = 'failed'
+        AND run.completed_at >= params.observed_at - interval '30 minutes'
+    )::text AS refresh_failures_30m,
+    coalesce((
+      SELECT round(max(run.duration_ms)::numeric / 1000, 3)
+      FROM public.catalog_refresh_runs run
+      WHERE run.outcome = 'refreshed'
+        AND run.completed_at >= params.observed_at - interval '30 minutes'
+    ), 0)::text AS refresh_max_duration_seconds_30m,
+    pg_relation_size('public.catalog_items_read'::regclass)::bigint::text AS items_read_heap_bytes
+  FROM params
+  CROSS JOIN public.catalog_read_model_refresh_state state
+  WHERE state.singleton
+)
+SELECT exported.metric_name || ' ' || exported.metric_value
+FROM metrics
+CROSS JOIN LATERAL (VALUES
+  ('aboutyou_catalog_metrics_timestamp_seconds', metrics.metrics_timestamp_seconds),
+  ('aboutyou_catalog_collection_last_progress_timestamp_seconds', metrics.collection_last_progress_timestamp_seconds),
+  ('aboutyou_catalog_targets_enabled', metrics.targets_enabled),
+  ('aboutyou_catalog_targets_full_success_7d', metrics.targets_full_success_7d),
+  ('aboutyou_catalog_collection_task_timeouts_1h', metrics.collection_task_timeouts_1h),
+  ('aboutyou_catalog_refresh_pending_versions', metrics.refresh_pending_versions),
+  ('aboutyou_catalog_refresh_failures_30m', metrics.refresh_failures_30m),
+  ('aboutyou_catalog_refresh_max_duration_seconds_30m', metrics.refresh_max_duration_seconds_30m),
+  ('aboutyou_catalog_items_read_heap_bytes', metrics.items_read_heap_bytes)
+) AS exported(metric_name, metric_value)
+ORDER BY exported.metric_name;
+ROLLBACK;
+SQL
+)"
+  if ! metrics_output="$("${psql_cmd[@]}" -q -c "$metrics_sql" 2>/dev/null)"; then
+    printf 'WARN catalog metrics export query failed; preserving previous metrics file\n' >&2
+    return 0
+  fi
+
+  if ! printf '%s\n' "$metrics_output" | awk '
+    BEGIN {
+      expected["aboutyou_catalog_metrics_timestamp_seconds"] = 1
+      expected["aboutyou_catalog_collection_last_progress_timestamp_seconds"] = 1
+      expected["aboutyou_catalog_targets_enabled"] = 1
+      expected["aboutyou_catalog_targets_full_success_7d"] = 1
+      expected["aboutyou_catalog_collection_task_timeouts_1h"] = 1
+      expected["aboutyou_catalog_refresh_pending_versions"] = 1
+      expected["aboutyou_catalog_refresh_failures_30m"] = 1
+      expected["aboutyou_catalog_refresh_max_duration_seconds_30m"] = 1
+      expected["aboutyou_catalog_items_read_heap_bytes"] = 1
+    }
+    NF != 2 || !($1 in expected) || $2 !~ /^[0-9]+([.][0-9]+)?$/ || ++seen[$1] != 1 { bad = 1 }
+    END {
+      if (NR != 9 || bad) exit 1
+      for (name in expected) if (!seen[name]) exit 1
+    }
+  '; then
+    printf 'WARN catalog metrics export returned invalid output; preserving previous metrics file\n' >&2
+    return 0
+  fi
+
+  if ! metrics_tmp="$(mktemp "$metrics_dir/.aboutyou-catalog.prom.XXXXXX" 2>/dev/null)"; then
+    printf 'WARN catalog metrics export could not create a temporary file; preserving previous metrics file\n' >&2
+    return 0
+  fi
+  if ! printf '%s\n' "$metrics_output" > "$metrics_tmp"; then
+    rm -f -- "$metrics_tmp" 2>/dev/null || true
+    printf 'WARN catalog metrics export could not write a temporary file; preserving previous metrics file\n' >&2
+    return 0
+  fi
+  if ! chmod 0644 "$metrics_tmp" 2>/dev/null; then
+    rm -f -- "$metrics_tmp" 2>/dev/null || true
+    printf 'WARN catalog metrics export could not set file permissions; preserving previous metrics file\n' >&2
+    return 0
+  fi
+  if ! mv -f -- "$metrics_tmp" "$metrics_file" 2>/dev/null; then
+    rm -f -- "$metrics_tmp" 2>/dev/null || true
+    printf 'WARN catalog metrics export could not replace metrics file; preserving previous metrics file\n' >&2
+    return 0
+  fi
+}
+
+export_catalog_metrics
+
 refresh="$("${psql_cmd[@]}" -c "select requested_version||'|'||completed_version||'|'||last_status||'|'||replace(coalesce(last_error,''),'|','/')||'|'||coalesce(extract(epoch from (now() - requested_at))::bigint,-1) from public.catalog_read_model_refresh_state;" 2>/dev/null || true)"
 info "refresh_state=${refresh:-missing}"
 # A new request can arrive while a rebuild runs, leaving a fresh dirty version

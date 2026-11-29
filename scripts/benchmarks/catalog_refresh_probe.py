@@ -475,7 +475,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path("docs/katalogo-filtravimas/API_REFRESH_PROBE_2026-10-05.jsonl"),
+        default=Path("artifacts/API_REFRESH_PROBE_2026-10-05.jsonl"),
     )
     parser.add_argument("--max-wait-minutes", type=int, default=30)
     parser.add_argument("--initial-stable-timeout-seconds", type=int, default=360)

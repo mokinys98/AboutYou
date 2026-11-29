@@ -39,6 +39,7 @@ returns void language sql as $$ update public.sync_runs set status=p_status, pag
 \ir ../migrations/20260924073825_persist_catalog_target_expected_total.sql
 \ir ../migrations/20260925061314_stabilize_catalog_collection.sql
 \ir ../migrations/20260929125114_reduce_catalog_sync_cadence_to_six_hours.sql
+\ir ../migrations/20261129153010_accept_catalog_visible_product_totals.sql
 
 do $$
 declare v_source uuid := gen_random_uuid(); v_target uuid := gen_random_uuid(); v_first record; v_reclaimed record; v_saved integer; v_status public.catalog_task_status;
@@ -82,6 +83,9 @@ begin
   select public.record_catalog_collection_page(v_task.task_id, v_task.lease_token, 1, 'near-complete-99',
     (select jsonb_agg(jsonb_build_object('externalId', value::text)) from generate_series(1, 99) value)) into v_saved;
   if v_saved <> 99 then raise exception 'Expected 99 saved products, got %', v_saved; end if;
+  -- A changed batch on retry can count a product already seen in this cycle.
+  perform public.record_catalog_collection_page(v_task.task_id, v_task.lease_token, 2, 'replayed-overlapping-batch',
+    '[{"externalId":"1"}]'::jsonb);
   select public.finish_catalog_collection_task(v_task.task_id, v_task.lease_token, true, 100, 99, 1, null)
     into v_status;
   if v_status <> 'completed' then raise exception '99 percent task was not accepted'; end if;
@@ -105,6 +109,44 @@ begin
   if exists (select 1 from public.sync_targets where id = v_target and requested_at is not null) then
     raise exception 'Manual request was not consumed atomically';
   end if;
+end $$;
+
+do $$
+declare
+  v_source uuid := gen_random_uuid();
+  v_target uuid := gen_random_uuid();
+  v_unseen uuid := gen_random_uuid();
+  v_task record;
+  v_status public.catalog_task_status;
+begin
+  insert into public.sources(id) values (v_source);
+  insert into public.sync_targets(id, source_id, label, url)
+  values (v_target, v_source, 'Visible total', 'https://www.aboutyou.lt/c/vyrams/sportas/sportiniai-batai-195847');
+  insert into public.products(id) values (v_unseen);
+  insert into public.sync_target_products(target_id, product_id, missing_successful_runs)
+  values (v_target, v_unseen, 1);
+
+  select * into v_task from public.claim_catalog_collection_task('Visible total');
+  perform public.record_catalog_collection_page(v_task.task_id, v_task.lease_token, 1, 'visible-total-products',
+    (select jsonb_agg(jsonb_build_object('externalId', value::text)) from generate_series(1, 932) value));
+
+  -- Even an explicit reconciliation request cannot make the alternate count exact.
+  select public.finish_catalog_collection_task_with_coverage(
+    v_task.task_id, v_task.lease_token, true, 958, 932, 30, null, false, null, 936, true
+  ) into v_status;
+  if v_status <> 'completed' then raise exception 'Visible-total task did not complete'; end if;
+  if not exists (
+    select 1 from public.catalog_collection_tasks
+    where id = v_task.task_id and expected_total = 958 and completion_total = 936 and not reconciliation_eligible
+  ) then raise exception 'Visible-total task did not keep its separate totals'; end if;
+  if not exists (select 1 from public.sync_targets where id = v_target and expected_total = 958 and last_success_at is not null)
+  then raise exception 'Visible-total success did not update target status with the raw total'; end if;
+  if not exists (select 1 from public.catalog_sync_cycles where id = v_task.cycle_id and status = 'success' and not reconciled_missing)
+  then raise exception 'Visible-total cycle did not succeed without reconciliation'; end if;
+  if not exists (
+    select 1 from public.sync_target_products
+    where target_id = v_target and product_id = v_unseen and missing_successful_runs = 1 and active
+  ) then raise exception 'Visible-total cycle changed unseen-product state'; end if;
 end $$;
 
 do $$

@@ -1,0 +1,13 @@
+{
+  "products": 977,
+  "pages": 31,
+  "expectedTotal": 1003,
+  "mode": "direct-stream",
+  "complete": false,
+  "terminationReason": "stream-exhausted",
+  "rateLimited": false,
+  "retryAfterSeconds": null,
+  "error": "Product stream exhausted below expected total: 977/1003",
+  "durationMs": 15521,
+  "requestedLimit": 1500
+}

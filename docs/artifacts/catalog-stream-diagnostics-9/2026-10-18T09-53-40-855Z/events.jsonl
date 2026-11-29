@@ -1,0 +1,616 @@
+{"at":"2026-10-18T09:53:41.063Z","event":"navigation_started","url":"https://www.aboutyou.lt/c/vyrams/batai/atviri-batai-20341"}
+{"at":"2026-10-18T09:53:42.710Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"collector_initialized\",\"at\":\"2026-10-18T09:53:42.708Z\",\"automationMode\":true}"}
+{"at":"2026-10-18T09:53:42.710Z","event":"navigation_completed","status":200,"durationMs":1647,"finalUrl":"https://www.aboutyou.lt/c/vyrams/batai/atviri-batai-20341"}
+{"at":"2026-10-18T09:53:44.077Z","event":"category_service_module_candidates_captured","count":21,"urls":["https://assets.aboutstatic.com/assets/service.grpc.lazy-q8hnU72v-DtotOn3a.js","https://assets.aboutstatic.com/assets/service.grpc.lazy-sq3HDGQN-D7jr7lt4.js","https://assets.aboutstatic.com/assets/service.grpc.lazy-_78VexpA-S4CeQlIS.js","https://assets.aboutstatic.com/assets/service.grpc.lazy-S5MO-sjG-2KbS-Hio.js","https://assets.aboutstatic.com/assets/service.grpc.lazy-NB-0XPJq-OQ1UIS-R.js","https://assets.aboutstatic.com/assets/service.grpc.lazy-9KFQFO6T-PkD5sPwn.js","https://assets.aboutstatic.com/assets/service.grpc.lazy-T0qQ9c-s-DbXsNj5T.js","https://assets.aboutstatic.com/assets/service.grpc.lazy-T6u0iCMG-BwTSuowV.js","https://assets.aboutstatic.com/assets/service.grpc.lazy-Yy8odqXo-COq3E00-.js","https://assets.aboutstatic.com/assets/service.grpc-B58LEMMV-CQJSADjP.js","https://assets.aboutstatic.com/assets/service.grpc-enBfbzWt-1PGHY4Ng.js","https://assets.aboutstatic.com/assets/service.grpc-9bksY0a_-BnngisRk.js","https://assets.aboutstatic.com/assets/service.grpc-1KBNLK4k-DoKpUcbO.js","https://assets.aboutstatic.com/assets/service.grpc-St0msiG1-A6_vkFF2.js","https://assets.aboutstatic.com/assets/service.grpc-oc83KXda-BTr5CIRt.js","https://assets.aboutstatic.com/assets/service.grpc-uFQltBUE-B9m45B0X.js","https://assets.aboutstatic.com/assets/service.grpc-mttr_K8Z-DX0aopNH.js","https://assets.aboutstatic.com/assets/service.grpc-FtRs_8C7-Cb-mbf-e.js","https://assets.aboutstatic.com/assets/service.grpc-SVSXxPew-AGnnzFnU.js","https://assets.aboutstatic.com/assets/service.grpc-3cfPIhzH-DAVM116P.js","https://assets.aboutstatic.com/assets/service.grpc-KnvJu61y-HIJg7LiV.js"]}
+{"at":"2026-10-18T09:53:44.096Z","event":"collector_wait_started"}
+{"at":"2026-10-18T09:53:44.109Z","event":"collector_ready"}
+{"at":"2026-10-18T09:53:44.110Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"dom_observer_disconnected\",\"at\":\"2026-10-18T09:53:44.110Z\"}"}
+{"at":"2026-10-18T09:53:44.110Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"collection_started\",\"at\":\"2026-10-18T09:53:44.110Z\",\"targetCount\":1500}"}
+{"at":"2026-10-18T09:53:44.987Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"category_stream_module_candidates\",\"at\":\"2026-10-18T09:53:44.986Z\",\"count\":23,\"urls\":[\"/assets/service.grpc.lazy-q8hnU72v-DtotOn3a.js\",\"/assets/service.grpc.lazy-sq3HDGQN-D7jr7lt4.js\",\"/assets/service.grpc.lazy-_78VexpA-S4CeQlIS.js\",\"/assets/service.grpc.lazy-S5MO-sjG-2KbS-Hio.js\",\"/assets/service.grpc.lazy-NB-0XPJq-OQ1UIS-R.js\",\"/assets/service.grpc.lazy-9KFQFO6T-PkD5sPwn.js\",\"/assets/service.grpc.lazy-T0qQ9c-s-DbXsNj5T.js\",\"/assets/service.grpc.lazy-T6u0iCMG-BwTSuowV.js\",\"/assets/service.grpc.lazy-Yy8odqXo-COq3E00-.js\",\"/assets/service.grpc-B58LEMMV-CQJSADjP.js\",\"/assets/service.grpc-enBfbzWt-1PGHY4Ng.js\",\"/assets/service.grpc-9bksY0a_-BnngisRk.js\",\"/assets/service.grpc-1KBNLK4k-DoKpUcbO.js\",\"/assets/service.grpc-St0msiG1-A6_vkFF2.js\",\"/assets/service.grpc-oc83KXda-BTr5CIRt.js\",\"/assets/service.grpc-uFQltBUE-B9m45B0X.js\",\"/assets/service.grpc-mttr_K8Z-DX0aopNH.js\",\"/assets/service.grpc-FtRs_8C7-Cb-mbf-e.js\",\"/assets/service.grpc-SVSXxPew-AGnnzFnU.js\",\"/assets/service.grpc-3cfPIhzH-DAVM116P.js\",\"/assets/service.grpc-KnvJu61y-HIJg7LiV.js\",\"/assets/service.grpc-2Rm69sSU-YJISJ1nT.js\",\"/assets/service.grpc-De_6rp3W-BJo2RaoH.js\"]}"}
+{"at":"2026-10-18T09:53:45.142Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"category_stream_module_matched\",\"at\":\"2026-10-18T09:53:45.141Z\",\"url\":\"/assets/service.grpc-2Rm69sSU-YJISJ1nT.js\"}"}
+{"at":"2026-10-18T09:53:45.142Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_module_resolved\",\"at\":\"2026-10-18T09:53:45.141Z\",\"url\":\"/assets/service.grpc-2Rm69sSU-YJISJ1nT.js\"}"}
+{"at":"2026-10-18T09:53:45.166Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:45.165Z\",\"items\":32,\"productTiles\":30,\"uniquePageProducts\":30,\"productsAdded\":30,\"duplicateIds\":[],\"nonProductShapes\":[{\"$case\":\"string\",\"sponsoredContent\":{\"image\":{\"url\":\"string\",\"description\":\"string\",\"external\":\"boolean\"},\"promotionTracking\":{\"promotionId\":\"string\",\"promotionName\":\"string\",\"creativeName\":\"string\",\"creativeSlot\":\"string\",\"locationId\":\"string\",\"destination\":\"string\"},\"targetUrl\":{\"url\":\"string\",\"external\":\"boolean\"},\"advertisementId\":\"string\",\"headline\":\"string\",\"color\":{\"hex\":\"string\"},\"productImages\":{\"length\":3,\"example\":{\"url\":\"string\",\"description\":\"string\",\"external\":\"boolean\"}}}},{\"$case\":\"string\",\"outfitRecommendation\":{\"outfit\":{\"id\":\"number\",\"name\":\"string\",\"path\":\"string\",\"publishedAt\":{},\"images\":{\"length\":3,\"example\":{\"url\":\"string\",\"description\":\"string\",\"external\":\"boolean\"}}},\"idol\":{\"id\":\"number\",\"name\":\"string\",\"path\":\"string\",\"gender\":\"number\",\"profileImage\":{\"url\":\"string\",\"description\":\"string\",\"external\":\"boolean\"},\"canBeFollowed\":\"boolean\",\"showProfile\":\"boolean\"}}}]}"}
+{"at":"2026-10-18T09:53:45.166Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"initial_network_stream_decoded\",\"at\":\"2026-10-18T09:53:45.165Z\",\"products\":30,\"expectedTotal\":1003}"}
+{"at":"2026-10-18T09:53:45.217Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"initial_state_ready\",\"at\":\"2026-10-18T09:53:45.216Z\",\"products\":30,\"expectedTotal\":1003,\"nextStateBytes\":2872}"}
+{"at":"2026-10-18T09:53:45.217Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"direct_stream_started\",\"at\":\"2026-10-18T09:53:45.217Z\",\"targetCount\":1500,\"initialProducts\":30,\"expectedTotal\":1003,\"maxPages\":53}"}
+{"at":"2026-10-18T09:53:45.218Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:45.217Z\",\"page\":1,\"attempt\":1,\"products\":30}"}
+{"at":"2026-10-18T09:53:45.218Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:45.218Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:45.625Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:45.625Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":407}"}
+{"at":"2026-10-18T09:53:45.626Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:45.625Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:45.638Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:45.638Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":77563}"}
+{"at":"2026-10-18T09:53:45.638Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:45.638Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:45.638Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:45.638Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":77088}"}
+{"at":"2026-10-18T09:53:45.638Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:45.638Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:45.645Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:45.643Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:45.656Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:45.656Z\",\"items\":32,\"productTiles\":31,\"uniquePageProducts\":31,\"productsAdded\":31,\"duplicateIds\":[],\"nonProductShapes\":[{\"$case\":\"string\",\"streamProgress\":{\"label\":\"string\",\"progressCount\":\"number\",\"totalCount\":\"number\"}}]}"}
+{"at":"2026-10-18T09:53:45.657Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:45.656Z\",\"page\":1,\"items\":32,\"productsAdded\":31,\"products\":61,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:45.717Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:45.716Z\",\"page\":2,\"attempt\":1,\"products\":61}"}
+{"at":"2026-10-18T09:53:45.717Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:45.717Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:45.954Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:45.953Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":236}"}
+{"at":"2026-10-18T09:53:45.954Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:45.953Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:46.059Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:46.059Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":81726}"}
+{"at":"2026-10-18T09:53:46.059Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:46.059Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:46.060Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:46.059Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":81300}"}
+{"at":"2026-10-18T09:53:46.060Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:46.059Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:46.064Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:46.063Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:46.066Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:46.066Z\",\"items\":32,\"productTiles\":32,\"uniquePageProducts\":32,\"productsAdded\":32,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:46.067Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:46.066Z\",\"page\":2,\"items\":32,\"productsAdded\":32,\"products\":93,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:46.127Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:46.126Z\",\"page\":3,\"attempt\":1,\"products\":93}"}
+{"at":"2026-10-18T09:53:46.127Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:46.127Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:46.381Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:46.380Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":253}"}
+{"at":"2026-10-18T09:53:46.382Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:46.380Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:46.491Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:46.490Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":85876}"}
+{"at":"2026-10-18T09:53:46.491Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:46.490Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:46.491Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:46.490Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":85450}"}
+{"at":"2026-10-18T09:53:46.491Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:46.490Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:46.495Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:46.493Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:46.498Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:46.497Z\",\"items\":32,\"productTiles\":31,\"uniquePageProducts\":31,\"productsAdded\":31,\"duplicateIds\":[],\"nonProductShapes\":[{\"$case\":\"string\",\"streamProgress\":{\"label\":\"string\",\"progressCount\":\"number\",\"totalCount\":\"number\"}}]}"}
+{"at":"2026-10-18T09:53:46.498Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:46.497Z\",\"page\":3,\"items\":32,\"productsAdded\":31,\"products\":124,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:46.558Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:46.557Z\",\"page\":4,\"attempt\":1,\"products\":124}"}
+{"at":"2026-10-18T09:53:46.558Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:46.558Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:46.791Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:46.790Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":232}"}
+{"at":"2026-10-18T09:53:46.791Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:46.790Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:46.811Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:46.811Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":82014}"}
+{"at":"2026-10-18T09:53:46.811Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:46.811Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:46.811Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:46.811Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":81588}"}
+{"at":"2026-10-18T09:53:46.812Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:46.811Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:46.815Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:46.815Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:46.817Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:46.817Z\",\"items\":32,\"productTiles\":32,\"uniquePageProducts\":32,\"productsAdded\":32,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:46.817Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:46.817Z\",\"page\":4,\"items\":32,\"productsAdded\":32,\"products\":156,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:46.878Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:46.877Z\",\"page\":5,\"attempt\":1,\"products\":156}"}
+{"at":"2026-10-18T09:53:46.879Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:46.878Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:47.130Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:47.130Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":252}"}
+{"at":"2026-10-18T09:53:47.131Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:47.130Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:47.238Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:47.238Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":74643}"}
+{"at":"2026-10-18T09:53:47.239Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:47.238Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:47.239Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:47.238Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":74168}"}
+{"at":"2026-10-18T09:53:47.239Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:47.238Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:47.242Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:47.241Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:47.244Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:47.244Z\",\"items\":32,\"productTiles\":31,\"uniquePageProducts\":31,\"productsAdded\":31,\"duplicateIds\":[],\"nonProductShapes\":[{\"$case\":\"string\",\"streamProgress\":{\"label\":\"string\",\"progressCount\":\"number\",\"totalCount\":\"number\"}}]}"}
+{"at":"2026-10-18T09:53:47.244Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:47.244Z\",\"page\":5,\"items\":32,\"productsAdded\":31,\"products\":187,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:47.304Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:47.304Z\",\"page\":6,\"attempt\":1,\"products\":187}"}
+{"at":"2026-10-18T09:53:47.304Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:47.304Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:47.564Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:47.563Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":259}"}
+{"at":"2026-10-18T09:53:47.564Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:47.563Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:47.674Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:47.673Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":79397}"}
+{"at":"2026-10-18T09:53:47.674Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:47.673Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:47.674Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:47.673Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":78971}"}
+{"at":"2026-10-18T09:53:47.674Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:47.673Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:47.678Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:47.677Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:47.681Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:47.680Z\",\"items\":32,\"productTiles\":32,\"uniquePageProducts\":32,\"productsAdded\":32,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:47.681Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:47.680Z\",\"page\":6,\"items\":32,\"productsAdded\":32,\"products\":219,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:47.741Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:47.741Z\",\"page\":7,\"attempt\":1,\"products\":219}"}
+{"at":"2026-10-18T09:53:47.742Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:47.741Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:47.976Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:47.976Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":235}"}
+{"at":"2026-10-18T09:53:47.977Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:47.976Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:48.085Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:48.084Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":81798}"}
+{"at":"2026-10-18T09:53:48.085Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:48.084Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:48.085Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:48.084Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":81372}"}
+{"at":"2026-10-18T09:53:48.085Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:48.084Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:48.087Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:48.087Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:48.090Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:48.089Z\",\"items\":32,\"productTiles\":32,\"uniquePageProducts\":32,\"productsAdded\":32,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:48.090Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:48.089Z\",\"page\":7,\"items\":32,\"productsAdded\":32,\"products\":251,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:48.150Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:48.150Z\",\"page\":8,\"attempt\":1,\"products\":251}"}
+{"at":"2026-10-18T09:53:48.150Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:48.150Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:48.475Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:48.474Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":324}"}
+{"at":"2026-10-18T09:53:48.475Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:48.474Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:48.577Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:48.576Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":90506}"}
+{"at":"2026-10-18T09:53:48.577Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:48.576Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:48.577Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:48.576Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":90031}"}
+{"at":"2026-10-18T09:53:48.577Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:48.576Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:48.579Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:48.579Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:48.583Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:48.583Z\",\"items\":32,\"productTiles\":31,\"uniquePageProducts\":31,\"productsAdded\":31,\"duplicateIds\":[],\"nonProductShapes\":[{\"$case\":\"string\",\"streamProgress\":{\"label\":\"string\",\"progressCount\":\"number\",\"totalCount\":\"number\"}}]}"}
+{"at":"2026-10-18T09:53:48.583Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:48.583Z\",\"page\":8,\"items\":32,\"productsAdded\":31,\"products\":282,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:48.644Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:48.643Z\",\"page\":9,\"attempt\":1,\"products\":282}"}
+{"at":"2026-10-18T09:53:48.644Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:48.643Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:48.973Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:48.973Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":330}"}
+{"at":"2026-10-18T09:53:48.974Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:48.973Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:49.081Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:49.080Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":87850}"}
+{"at":"2026-10-18T09:53:49.081Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:49.080Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:49.081Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:49.080Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":87424}"}
+{"at":"2026-10-18T09:53:49.081Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:49.080Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:49.085Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:49.084Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:49.088Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:49.088Z\",\"items\":32,\"productTiles\":32,\"uniquePageProducts\":32,\"productsAdded\":32,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:49.088Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:49.088Z\",\"page\":9,\"items\":32,\"productsAdded\":32,\"products\":314,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:45.656Z","event":"stream_page_completed","page":1,"items":32,"productsAdded":31,"products":61,"hasNextState":true}
+{"at":"2026-10-18T09:53:45.716Z","event":"stream_page_attempt_started","page":2,"attempt":1,"products":61}
+{"at":"2026-10-18T09:53:45.717Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:45.953Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":236}
+{"at":"2026-10-18T09:53:45.953Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:46.059Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":81726}
+{"at":"2026-10-18T09:53:46.059Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:46.059Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":81300}
+{"at":"2026-10-18T09:53:46.059Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:46.063Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:46.066Z","event":"stream_items_accounted","items":32,"productTiles":32,"uniquePageProducts":32,"productsAdded":32,"duplicateIds":[],"nonProductShapes":[]}
+{"at":"2026-10-18T09:53:46.066Z","event":"stream_page_completed","page":2,"items":32,"productsAdded":32,"products":93,"hasNextState":true}
+{"at":"2026-10-18T09:53:46.126Z","event":"stream_page_attempt_started","page":3,"attempt":1,"products":93}
+{"at":"2026-10-18T09:53:46.127Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:46.380Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":253}
+{"at":"2026-10-18T09:53:46.380Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:46.490Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":85876}
+{"at":"2026-10-18T09:53:46.490Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:46.490Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":85450}
+{"at":"2026-10-18T09:53:46.490Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:46.493Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:46.497Z","event":"stream_items_accounted","items":32,"productTiles":31,"uniquePageProducts":31,"productsAdded":31,"duplicateIds":[],"nonProductShapes":[{"$case":"string","streamProgress":{"label":"string","progressCount":"number","totalCount":"number"}}]}
+{"at":"2026-10-18T09:53:46.497Z","event":"stream_page_completed","page":3,"items":32,"productsAdded":31,"products":124,"hasNextState":true}
+{"at":"2026-10-18T09:53:46.557Z","event":"stream_page_attempt_started","page":4,"attempt":1,"products":124}
+{"at":"2026-10-18T09:53:46.558Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:46.790Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":232}
+{"at":"2026-10-18T09:53:46.790Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:46.811Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":82014}
+{"at":"2026-10-18T09:53:46.811Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:46.811Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":81588}
+{"at":"2026-10-18T09:53:46.811Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:46.815Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:46.817Z","event":"stream_items_accounted","items":32,"productTiles":32,"uniquePageProducts":32,"productsAdded":32,"duplicateIds":[],"nonProductShapes":[]}
+{"at":"2026-10-18T09:53:46.817Z","event":"stream_page_completed","page":4,"items":32,"productsAdded":32,"products":156,"hasNextState":true}
+{"at":"2026-10-18T09:53:46.877Z","event":"stream_page_attempt_started","page":5,"attempt":1,"products":156}
+{"at":"2026-10-18T09:53:46.878Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:47.130Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":252}
+{"at":"2026-10-18T09:53:47.130Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:47.238Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":74643}
+{"at":"2026-10-18T09:53:47.238Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:47.238Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":74168}
+{"at":"2026-10-18T09:53:47.238Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:47.241Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:47.244Z","event":"stream_items_accounted","items":32,"productTiles":31,"uniquePageProducts":31,"productsAdded":31,"duplicateIds":[],"nonProductShapes":[{"$case":"string","streamProgress":{"label":"string","progressCount":"number","totalCount":"number"}}]}
+{"at":"2026-10-18T09:53:47.244Z","event":"stream_page_completed","page":5,"items":32,"productsAdded":31,"products":187,"hasNextState":true}
+{"at":"2026-10-18T09:53:47.304Z","event":"stream_page_attempt_started","page":6,"attempt":1,"products":187}
+{"at":"2026-10-18T09:53:47.304Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:47.563Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":259}
+{"at":"2026-10-18T09:53:47.563Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:47.673Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":79397}
+{"at":"2026-10-18T09:53:47.673Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:47.673Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":78971}
+{"at":"2026-10-18T09:53:47.673Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:47.677Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:47.680Z","event":"stream_items_accounted","items":32,"productTiles":32,"uniquePageProducts":32,"productsAdded":32,"duplicateIds":[],"nonProductShapes":[]}
+{"at":"2026-10-18T09:53:47.680Z","event":"stream_page_completed","page":6,"items":32,"productsAdded":32,"products":219,"hasNextState":true}
+{"at":"2026-10-18T09:53:47.741Z","event":"stream_page_attempt_started","page":7,"attempt":1,"products":219}
+{"at":"2026-10-18T09:53:47.741Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:47.976Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":235}
+{"at":"2026-10-18T09:53:47.976Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:48.084Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":81798}
+{"at":"2026-10-18T09:53:48.084Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:48.084Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":81372}
+{"at":"2026-10-18T09:53:48.084Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:48.087Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:48.089Z","event":"stream_items_accounted","items":32,"productTiles":32,"uniquePageProducts":32,"productsAdded":32,"duplicateIds":[],"nonProductShapes":[]}
+{"at":"2026-10-18T09:53:48.089Z","event":"stream_page_completed","page":7,"items":32,"productsAdded":32,"products":251,"hasNextState":true}
+{"at":"2026-10-18T09:53:48.150Z","event":"stream_page_attempt_started","page":8,"attempt":1,"products":251}
+{"at":"2026-10-18T09:53:48.150Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:48.474Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":324}
+{"at":"2026-10-18T09:53:48.474Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:48.576Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":90506}
+{"at":"2026-10-18T09:53:48.576Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:48.576Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":90031}
+{"at":"2026-10-18T09:53:48.576Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:48.579Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:48.583Z","event":"stream_items_accounted","items":32,"productTiles":31,"uniquePageProducts":31,"productsAdded":31,"duplicateIds":[],"nonProductShapes":[{"$case":"string","streamProgress":{"label":"string","progressCount":"number","totalCount":"number"}}]}
+{"at":"2026-10-18T09:53:48.583Z","event":"stream_page_completed","page":8,"items":32,"productsAdded":31,"products":282,"hasNextState":true}
+{"at":"2026-10-18T09:53:48.643Z","event":"stream_page_attempt_started","page":9,"attempt":1,"products":282}
+{"at":"2026-10-18T09:53:48.643Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:48.973Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":330}
+{"at":"2026-10-18T09:53:48.973Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:49.080Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":87850}
+{"at":"2026-10-18T09:53:49.080Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:49.080Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":87424}
+{"at":"2026-10-18T09:53:49.080Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:49.084Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:49.088Z","event":"stream_items_accounted","items":32,"productTiles":32,"uniquePageProducts":32,"productsAdded":32,"duplicateIds":[],"nonProductShapes":[]}
+{"at":"2026-10-18T09:53:49.088Z","event":"stream_page_completed","page":9,"items":32,"productsAdded":32,"products":314,"hasNextState":true}
+{"at":"2026-10-18T09:53:49.161Z","event":"progress","products":314,"expectedTotal":1003,"pages":9,"mode":"direct-stream"}
+{"at":"2026-10-18T09:53:49.161Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:49.148Z\",\"page\":10,\"attempt\":1,\"products\":314}"}
+{"at":"2026-10-18T09:53:49.161Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:49.148Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:49.363Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:49.362Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":214}"}
+{"at":"2026-10-18T09:53:49.363Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:49.363Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:49.399Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:49.398Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":52592}"}
+{"at":"2026-10-18T09:53:49.399Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:49.398Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:49.399Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:49.398Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":52166}"}
+{"at":"2026-10-18T09:53:49.399Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:49.398Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:49.400Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:49.400Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:49.402Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:49.402Z\",\"items\":32,\"productTiles\":31,\"uniquePageProducts\":31,\"productsAdded\":31,\"duplicateIds\":[],\"nonProductShapes\":[{\"$case\":\"string\",\"streamProgress\":{\"label\":\"string\",\"progressCount\":\"number\",\"totalCount\":\"number\"}}]}"}
+{"at":"2026-10-18T09:53:49.402Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:49.402Z\",\"page\":10,\"items\":32,\"productsAdded\":31,\"products\":345,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:49.463Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:49.462Z\",\"page\":11,\"attempt\":1,\"products\":345}"}
+{"at":"2026-10-18T09:53:49.463Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:49.462Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:49.697Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:49.696Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":234}"}
+{"at":"2026-10-18T09:53:49.697Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:49.696Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:49.807Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:49.806Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":72793}"}
+{"at":"2026-10-18T09:53:49.807Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:49.807Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:49.807Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:49.807Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":72367}"}
+{"at":"2026-10-18T09:53:49.807Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:49.807Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:49.810Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:49.809Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:49.812Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:49.812Z\",\"items\":32,\"productTiles\":32,\"uniquePageProducts\":32,\"productsAdded\":32,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:49.812Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:49.812Z\",\"page\":11,\"items\":32,\"productsAdded\":32,\"products\":377,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:49.872Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:49.872Z\",\"page\":12,\"attempt\":1,\"products\":377}"}
+{"at":"2026-10-18T09:53:49.872Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:49.872Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:50.114Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:50.113Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":241}"}
+{"at":"2026-10-18T09:53:50.114Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:50.113Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:50.223Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:50.222Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":74209}"}
+{"at":"2026-10-18T09:53:50.223Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:50.222Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:50.223Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:50.223Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":73783}"}
+{"at":"2026-10-18T09:53:50.223Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:50.223Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:50.225Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:50.225Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:50.228Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:50.227Z\",\"items\":32,\"productTiles\":31,\"uniquePageProducts\":31,\"productsAdded\":31,\"duplicateIds\":[],\"nonProductShapes\":[{\"$case\":\"string\",\"streamProgress\":{\"label\":\"string\",\"progressCount\":\"number\",\"totalCount\":\"number\"}}]}"}
+{"at":"2026-10-18T09:53:50.228Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:50.227Z\",\"page\":12,\"items\":32,\"productsAdded\":31,\"products\":408,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:50.288Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:50.287Z\",\"page\":13,\"attempt\":1,\"products\":408}"}
+{"at":"2026-10-18T09:53:50.288Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:50.288Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:50.526Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:50.525Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":237}"}
+{"at":"2026-10-18T09:53:50.526Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:50.525Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:50.527Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:50.526Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":84924}"}
+{"at":"2026-10-18T09:53:50.527Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:50.526Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:50.527Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:50.526Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":84498}"}
+{"at":"2026-10-18T09:53:50.527Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:50.526Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:50.529Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:50.529Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:50.531Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:50.531Z\",\"items\":32,\"productTiles\":32,\"uniquePageProducts\":32,\"productsAdded\":32,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:50.531Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:50.531Z\",\"page\":13,\"items\":32,\"productsAdded\":32,\"products\":440,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:50.592Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:50.591Z\",\"page\":14,\"attempt\":1,\"products\":440}"}
+{"at":"2026-10-18T09:53:50.592Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:50.591Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:50.805Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:50.804Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":213}"}
+{"at":"2026-10-18T09:53:50.805Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:50.804Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:50.844Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:50.843Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":80847}"}
+{"at":"2026-10-18T09:53:50.844Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:50.843Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:50.844Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:50.843Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":80421}"}
+{"at":"2026-10-18T09:53:50.844Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:50.843Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:50.847Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:50.846Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:50.850Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:50.849Z\",\"items\":32,\"productTiles\":31,\"uniquePageProducts\":31,\"productsAdded\":31,\"duplicateIds\":[],\"nonProductShapes\":[{\"$case\":\"string\",\"streamProgress\":{\"label\":\"string\",\"progressCount\":\"number\",\"totalCount\":\"number\"}}]}"}
+{"at":"2026-10-18T09:53:50.850Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:50.850Z\",\"page\":14,\"items\":32,\"productsAdded\":31,\"products\":471,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:50.911Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:50.910Z\",\"page\":15,\"attempt\":1,\"products\":471}"}
+{"at":"2026-10-18T09:53:50.911Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:50.910Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:51.153Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:51.152Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":242}"}
+{"at":"2026-10-18T09:53:51.153Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:51.153Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:51.272Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:51.271Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":84766}"}
+{"at":"2026-10-18T09:53:51.272Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:51.271Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:51.272Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:51.271Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":84340}"}
+{"at":"2026-10-18T09:53:51.272Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:51.271Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:51.274Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:51.274Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:51.276Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:51.276Z\",\"items\":32,\"productTiles\":32,\"uniquePageProducts\":32,\"productsAdded\":32,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:51.277Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:51.276Z\",\"page\":15,\"items\":32,\"productsAdded\":32,\"products\":503,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:51.337Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:51.336Z\",\"page\":16,\"attempt\":1,\"products\":503}"}
+{"at":"2026-10-18T09:53:51.337Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:51.337Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:51.589Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:51.588Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":251}"}
+{"at":"2026-10-18T09:53:51.589Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:51.588Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:51.595Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:51.595Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":88808}"}
+{"at":"2026-10-18T09:53:51.595Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:51.595Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:51.595Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:51.595Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":88382}"}
+{"at":"2026-10-18T09:53:51.595Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:51.595Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:51.598Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:51.597Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:51.601Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:51.600Z\",\"items\":32,\"productTiles\":32,\"uniquePageProducts\":32,\"productsAdded\":32,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:51.601Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:51.600Z\",\"page\":16,\"items\":32,\"productsAdded\":32,\"products\":535,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:51.661Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:51.660Z\",\"page\":17,\"attempt\":1,\"products\":535}"}
+{"at":"2026-10-18T09:53:51.661Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:51.661Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:51.893Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:51.893Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":232}"}
+{"at":"2026-10-18T09:53:51.894Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:51.893Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:51.897Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:51.897Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":83997}"}
+{"at":"2026-10-18T09:53:51.897Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:51.897Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:51.897Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:51.897Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":83571}"}
+{"at":"2026-10-18T09:53:51.897Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:51.897Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:51.900Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:51.900Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:51.903Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:51.902Z\",\"items\":32,\"productTiles\":31,\"uniquePageProducts\":31,\"productsAdded\":31,\"duplicateIds\":[],\"nonProductShapes\":[{\"$case\":\"string\",\"streamProgress\":{\"label\":\"string\",\"progressCount\":\"number\",\"totalCount\":\"number\"}}]}"}
+{"at":"2026-10-18T09:53:51.903Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:51.902Z\",\"page\":17,\"items\":32,\"productsAdded\":31,\"products\":566,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:51.964Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:51.962Z\",\"page\":18,\"attempt\":1,\"products\":566}"}
+{"at":"2026-10-18T09:53:51.964Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:51.963Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:52.177Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:52.176Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":213}"}
+{"at":"2026-10-18T09:53:52.177Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:52.176Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:52.178Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:52.177Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":86324}"}
+{"at":"2026-10-18T09:53:52.178Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:52.177Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:52.178Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:52.177Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":85898}"}
+{"at":"2026-10-18T09:53:52.178Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:52.178Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:52.180Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:52.180Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:52.183Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:52.183Z\",\"items\":32,\"productTiles\":32,\"uniquePageProducts\":32,\"productsAdded\":32,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:52.183Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:52.183Z\",\"page\":18,\"items\":32,\"productsAdded\":32,\"products\":598,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:52.244Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:52.243Z\",\"page\":19,\"attempt\":1,\"products\":598}"}
+{"at":"2026-10-18T09:53:52.244Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:52.243Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:52.461Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:52.460Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":217}"}
+{"at":"2026-10-18T09:53:52.461Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:52.460Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:52.461Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:52.461Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":71118}"}
+{"at":"2026-10-18T09:53:52.461Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:52.461Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:52.461Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:52.461Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":70638}"}
+{"at":"2026-10-18T09:53:52.462Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:52.461Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:52.464Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:52.464Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:52.466Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:52.466Z\",\"items\":32,\"productTiles\":31,\"uniquePageProducts\":31,\"productsAdded\":31,\"duplicateIds\":[],\"nonProductShapes\":[{\"$case\":\"string\",\"streamProgress\":{\"label\":\"string\",\"progressCount\":\"number\",\"totalCount\":\"number\"}}]}"}
+{"at":"2026-10-18T09:53:52.466Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:52.466Z\",\"page\":19,\"items\":32,\"productsAdded\":31,\"products\":629,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:52.527Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:52.526Z\",\"page\":20,\"attempt\":1,\"products\":629}"}
+{"at":"2026-10-18T09:53:52.527Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:52.526Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:52.786Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:52.785Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":259}"}
+{"at":"2026-10-18T09:53:52.786Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:52.785Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:52.787Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:52.786Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":62198}"}
+{"at":"2026-10-18T09:53:52.787Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:52.786Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:52.787Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:52.786Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":61772}"}
+{"at":"2026-10-18T09:53:52.787Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:52.786Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:52.788Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:52.788Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:52.790Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:52.790Z\",\"items\":32,\"productTiles\":32,\"uniquePageProducts\":32,\"productsAdded\":32,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:52.790Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:52.790Z\",\"page\":20,\"items\":32,\"productsAdded\":32,\"products\":661,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:52.851Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:52.850Z\",\"page\":21,\"attempt\":1,\"products\":661}"}
+{"at":"2026-10-18T09:53:52.851Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:52.850Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:53.137Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:53.136Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":286}"}
+{"at":"2026-10-18T09:53:53.137Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:53.136Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:53.137Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:53.137Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":68371}"}
+{"at":"2026-10-18T09:53:53.137Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:53.137Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:53.137Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:53.137Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":67945}"}
+{"at":"2026-10-18T09:53:53.137Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:53.137Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:53.139Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:53.139Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:53.142Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:53.141Z\",\"items\":32,\"productTiles\":31,\"uniquePageProducts\":31,\"productsAdded\":31,\"duplicateIds\":[],\"nonProductShapes\":[{\"$case\":\"string\",\"streamProgress\":{\"label\":\"string\",\"progressCount\":\"number\",\"totalCount\":\"number\"}}]}"}
+{"at":"2026-10-18T09:53:53.142Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:53.141Z\",\"page\":21,\"items\":32,\"productsAdded\":31,\"products\":692,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:53.202Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:53.201Z\",\"page\":22,\"attempt\":1,\"products\":692}"}
+{"at":"2026-10-18T09:53:53.202Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:53.202Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:53.418Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:53.416Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":214}"}
+{"at":"2026-10-18T09:53:53.418Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:53.417Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:53.418Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:53.417Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":80079}"}
+{"at":"2026-10-18T09:53:53.418Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:53.417Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:53.418Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:53.417Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":79653}"}
+{"at":"2026-10-18T09:53:53.418Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:53.417Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:53.420Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:53.420Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:53.423Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:53.422Z\",\"items\":32,\"productTiles\":32,\"uniquePageProducts\":32,\"productsAdded\":32,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:53.423Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:53.422Z\",\"page\":22,\"items\":32,\"productsAdded\":32,\"products\":724,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:53.483Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:53.482Z\",\"page\":23,\"attempt\":1,\"products\":724}"}
+{"at":"2026-10-18T09:53:53.483Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:53.483Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:53.697Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:53.696Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":213}"}
+{"at":"2026-10-18T09:53:53.697Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:53.696Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:53.698Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:53.697Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":79928}"}
+{"at":"2026-10-18T09:53:53.698Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:53.697Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:53.698Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:53.697Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":79502}"}
+{"at":"2026-10-18T09:53:53.698Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:53.697Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:53.700Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:53.699Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:53.702Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:53.702Z\",\"items\":32,\"productTiles\":32,\"uniquePageProducts\":32,\"productsAdded\":32,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:53.702Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:53.702Z\",\"page\":23,\"items\":32,\"productsAdded\":32,\"products\":756,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:53.762Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:53.762Z\",\"page\":24,\"attempt\":1,\"products\":756}"}
+{"at":"2026-10-18T09:53:53.762Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:53.762Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:53.982Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:53.981Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":219}"}
+{"at":"2026-10-18T09:53:53.983Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:53.982Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:53.983Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:53.982Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":82017}"}
+{"at":"2026-10-18T09:53:53.983Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:53.982Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:53.983Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:53.982Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":81542}"}
+{"at":"2026-10-18T09:53:53.983Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:53.982Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:53.985Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:53.985Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:53.988Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:53.987Z\",\"items\":31,\"productTiles\":31,\"uniquePageProducts\":31,\"productsAdded\":31,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:53.988Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:53.987Z\",\"page\":24,\"items\":31,\"productsAdded\":31,\"products\":787,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:54.048Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:54.048Z\",\"page\":25,\"attempt\":1,\"products\":787}"}
+{"at":"2026-10-18T09:53:54.049Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:54.048Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:51.893Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:51.897Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":83997}
+{"at":"2026-10-18T09:53:51.897Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:51.897Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":83571}
+{"at":"2026-10-18T09:53:51.897Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:51.900Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:51.902Z","event":"stream_items_accounted","items":32,"productTiles":31,"uniquePageProducts":31,"productsAdded":31,"duplicateIds":[],"nonProductShapes":[{"$case":"string","streamProgress":{"label":"string","progressCount":"number","totalCount":"number"}}]}
+{"at":"2026-10-18T09:53:51.902Z","event":"stream_page_completed","page":17,"items":32,"productsAdded":31,"products":566,"hasNextState":true}
+{"at":"2026-10-18T09:53:51.962Z","event":"stream_page_attempt_started","page":18,"attempt":1,"products":566}
+{"at":"2026-10-18T09:53:51.963Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:52.176Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":213}
+{"at":"2026-10-18T09:53:52.176Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:52.177Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":86324}
+{"at":"2026-10-18T09:53:52.177Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:52.177Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":85898}
+{"at":"2026-10-18T09:53:52.178Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:52.180Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:52.183Z","event":"stream_items_accounted","items":32,"productTiles":32,"uniquePageProducts":32,"productsAdded":32,"duplicateIds":[],"nonProductShapes":[]}
+{"at":"2026-10-18T09:53:52.183Z","event":"stream_page_completed","page":18,"items":32,"productsAdded":32,"products":598,"hasNextState":true}
+{"at":"2026-10-18T09:53:52.243Z","event":"stream_page_attempt_started","page":19,"attempt":1,"products":598}
+{"at":"2026-10-18T09:53:52.243Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:52.460Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":217}
+{"at":"2026-10-18T09:53:52.460Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:52.461Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":71118}
+{"at":"2026-10-18T09:53:52.461Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:52.461Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":70638}
+{"at":"2026-10-18T09:53:52.461Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:52.464Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:52.466Z","event":"stream_items_accounted","items":32,"productTiles":31,"uniquePageProducts":31,"productsAdded":31,"duplicateIds":[],"nonProductShapes":[{"$case":"string","streamProgress":{"label":"string","progressCount":"number","totalCount":"number"}}]}
+{"at":"2026-10-18T09:53:52.466Z","event":"stream_page_completed","page":19,"items":32,"productsAdded":31,"products":629,"hasNextState":true}
+{"at":"2026-10-18T09:53:52.526Z","event":"stream_page_attempt_started","page":20,"attempt":1,"products":629}
+{"at":"2026-10-18T09:53:52.526Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:52.785Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":259}
+{"at":"2026-10-18T09:53:52.785Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:52.786Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":62198}
+{"at":"2026-10-18T09:53:52.786Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:52.786Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":61772}
+{"at":"2026-10-18T09:53:52.786Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:52.788Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:52.790Z","event":"stream_items_accounted","items":32,"productTiles":32,"uniquePageProducts":32,"productsAdded":32,"duplicateIds":[],"nonProductShapes":[]}
+{"at":"2026-10-18T09:53:52.790Z","event":"stream_page_completed","page":20,"items":32,"productsAdded":32,"products":661,"hasNextState":true}
+{"at":"2026-10-18T09:53:52.850Z","event":"stream_page_attempt_started","page":21,"attempt":1,"products":661}
+{"at":"2026-10-18T09:53:52.850Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:53.136Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":286}
+{"at":"2026-10-18T09:53:53.136Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:53.137Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":68371}
+{"at":"2026-10-18T09:53:53.137Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:53.137Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":67945}
+{"at":"2026-10-18T09:53:53.137Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:53.139Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:53.141Z","event":"stream_items_accounted","items":32,"productTiles":31,"uniquePageProducts":31,"productsAdded":31,"duplicateIds":[],"nonProductShapes":[{"$case":"string","streamProgress":{"label":"string","progressCount":"number","totalCount":"number"}}]}
+{"at":"2026-10-18T09:53:53.141Z","event":"stream_page_completed","page":21,"items":32,"productsAdded":31,"products":692,"hasNextState":true}
+{"at":"2026-10-18T09:53:53.201Z","event":"stream_page_attempt_started","page":22,"attempt":1,"products":692}
+{"at":"2026-10-18T09:53:53.202Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:53.416Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":214}
+{"at":"2026-10-18T09:53:53.417Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:53.417Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":80079}
+{"at":"2026-10-18T09:53:53.417Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:53.417Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":79653}
+{"at":"2026-10-18T09:53:53.417Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:53.420Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:53.422Z","event":"stream_items_accounted","items":32,"productTiles":32,"uniquePageProducts":32,"productsAdded":32,"duplicateIds":[],"nonProductShapes":[]}
+{"at":"2026-10-18T09:53:53.422Z","event":"stream_page_completed","page":22,"items":32,"productsAdded":32,"products":724,"hasNextState":true}
+{"at":"2026-10-18T09:53:53.482Z","event":"stream_page_attempt_started","page":23,"attempt":1,"products":724}
+{"at":"2026-10-18T09:53:53.483Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:53.696Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":213}
+{"at":"2026-10-18T09:53:53.696Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:53.697Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":79928}
+{"at":"2026-10-18T09:53:53.697Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:53.697Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":79502}
+{"at":"2026-10-18T09:53:53.697Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:53.699Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:53.702Z","event":"stream_items_accounted","items":32,"productTiles":32,"uniquePageProducts":32,"productsAdded":32,"duplicateIds":[],"nonProductShapes":[]}
+{"at":"2026-10-18T09:53:53.702Z","event":"stream_page_completed","page":23,"items":32,"productsAdded":32,"products":756,"hasNextState":true}
+{"at":"2026-10-18T09:53:53.762Z","event":"stream_page_attempt_started","page":24,"attempt":1,"products":756}
+{"at":"2026-10-18T09:53:53.762Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:53.981Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":219}
+{"at":"2026-10-18T09:53:53.982Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:53.982Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":82017}
+{"at":"2026-10-18T09:53:53.982Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:53.982Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":81542}
+{"at":"2026-10-18T09:53:53.982Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:53.985Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:53.987Z","event":"stream_items_accounted","items":31,"productTiles":31,"uniquePageProducts":31,"productsAdded":31,"duplicateIds":[],"nonProductShapes":[]}
+{"at":"2026-10-18T09:53:53.987Z","event":"stream_page_completed","page":24,"items":31,"productsAdded":31,"products":787,"hasNextState":true}
+{"at":"2026-10-18T09:53:54.048Z","event":"stream_page_attempt_started","page":25,"attempt":1,"products":787}
+{"at":"2026-10-18T09:53:54.048Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:54.221Z","event":"progress","products":787,"expectedTotal":1003,"pages":25,"mode":"direct-stream"}
+{"at":"2026-10-18T09:53:54.270Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:54.269Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":221}"}
+{"at":"2026-10-18T09:53:54.270Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:54.269Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:54.270Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:54.270Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":86676}"}
+{"at":"2026-10-18T09:53:54.270Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:54.270Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:54.270Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:54.270Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":86250}"}
+{"at":"2026-10-18T09:53:54.270Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:54.270Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:54.272Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:54.272Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:54.275Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:54.275Z\",\"items\":32,\"productTiles\":32,\"uniquePageProducts\":32,\"productsAdded\":32,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:54.275Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:54.275Z\",\"page\":25,\"items\":32,\"productsAdded\":32,\"products\":819,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:54.335Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:54.335Z\",\"page\":26,\"attempt\":1,\"products\":819}"}
+{"at":"2026-10-18T09:53:54.335Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:54.335Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:54.549Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:54.548Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":213}"}
+{"at":"2026-10-18T09:53:54.549Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:54.549Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:54.551Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:54.550Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":84982}"}
+{"at":"2026-10-18T09:53:54.551Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:54.550Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:54.551Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:54.550Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":84556}"}
+{"at":"2026-10-18T09:53:54.551Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:54.550Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:54.553Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:54.553Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:54.555Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:54.555Z\",\"items\":32,\"productTiles\":32,\"uniquePageProducts\":32,\"productsAdded\":32,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:54.556Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:54.555Z\",\"page\":26,\"items\":32,\"productsAdded\":32,\"products\":851,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:54.616Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:54.615Z\",\"page\":27,\"attempt\":1,\"products\":851}"}
+{"at":"2026-10-18T09:53:54.616Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:54.616Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:55.002Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:55.002Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":386}"}
+{"at":"2026-10-18T09:53:55.003Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:55.002Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:55.007Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:55.007Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":79656}"}
+{"at":"2026-10-18T09:53:55.008Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:55.007Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:55.008Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:55.007Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":79230}"}
+{"at":"2026-10-18T09:53:55.008Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:55.007Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:55.010Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:55.010Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:55.012Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:55.012Z\",\"items\":31,\"productTiles\":31,\"uniquePageProducts\":31,\"productsAdded\":31,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:55.012Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:55.012Z\",\"page\":27,\"items\":31,\"productsAdded\":31,\"products\":882,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:55.072Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:55.072Z\",\"page\":28,\"attempt\":1,\"products\":882}"}
+{"at":"2026-10-18T09:53:55.072Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:55.072Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:55.292Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:55.291Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":219}"}
+{"at":"2026-10-18T09:53:55.292Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:55.291Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:55.293Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:55.292Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":79823}"}
+{"at":"2026-10-18T09:53:55.293Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:55.292Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:55.293Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:55.292Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":79397}"}
+{"at":"2026-10-18T09:53:55.293Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:55.292Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:55.297Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:55.295Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:55.299Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:55.299Z\",\"items\":32,\"productTiles\":32,\"uniquePageProducts\":32,\"productsAdded\":32,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:55.299Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:55.299Z\",\"page\":28,\"items\":32,\"productsAdded\":32,\"products\":914,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:55.360Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:55.359Z\",\"page\":29,\"attempt\":1,\"products\":914}"}
+{"at":"2026-10-18T09:53:55.360Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:55.359Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:55.579Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:55.578Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":219}"}
+{"at":"2026-10-18T09:53:55.579Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:55.578Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:55.579Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:55.578Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":67525}"}
+{"at":"2026-10-18T09:53:55.579Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:55.578Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:55.579Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:55.578Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":67099}"}
+{"at":"2026-10-18T09:53:55.579Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:55.578Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:55.581Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:55.580Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:55.583Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:55.582Z\",\"items\":32,\"productTiles\":32,\"uniquePageProducts\":32,\"productsAdded\":32,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:55.583Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:55.582Z\",\"page\":29,\"items\":32,\"productsAdded\":32,\"products\":946,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:55.644Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:55.643Z\",\"page\":30,\"attempt\":1,\"products\":946}"}
+{"at":"2026-10-18T09:53:55.644Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:55.643Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:55.940Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:55.939Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":296}"}
+{"at":"2026-10-18T09:53:55.940Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:55.939Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:55.941Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:55.940Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":91503}"}
+{"at":"2026-10-18T09:53:55.941Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:55.940Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:55.941Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:55.940Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":91028}"}
+{"at":"2026-10-18T09:53:55.941Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:55.940Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:55.943Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:55.943Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:55.948Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:55.947Z\",\"items\":31,\"productTiles\":31,\"uniquePageProducts\":31,\"productsAdded\":31,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:55.948Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:55.947Z\",\"page\":30,\"items\":31,\"productsAdded\":31,\"products\":977,\"hasNextState\":true}"}
+{"at":"2026-10-18T09:53:56.008Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_attempt_started\",\"at\":\"2026-10-18T09:53:56.007Z\",\"page\":31,\"attempt\":1,\"products\":977}"}
+{"at":"2026-10-18T09:53:56.008Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_started\",\"at\":\"2026-10-18T09:53:56.008Z\",\"label\":\"grpc:GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:56.180Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"request_completed\",\"at\":\"2026-10-18T09:53:56.178Z\",\"label\":\"grpc:GetProductStreamPageV2\",\"status\":200,\"durationMs\":170}"}
+{"at":"2026-10-18T09:53:56.180Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_started\",\"at\":\"2026-10-18T09:53:56.179Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:56.180Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_body_read_completed\",\"at\":\"2026-10-18T09:53:56.179Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":1154}"}
+{"at":"2026-10-18T09:53:56.180Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_started\",\"at\":\"2026-10-18T09:53:56.179Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:56.180Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_frame_decode_completed\",\"at\":\"2026-10-18T09:53:56.179Z\",\"method\":\"GetProductStreamPageV2\",\"bytes\":956}"}
+{"at":"2026-10-18T09:53:56.180Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_started\",\"at\":\"2026-10-18T09:53:56.179Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:56.180Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"grpc_proto_decode_completed\",\"at\":\"2026-10-18T09:53:56.179Z\",\"method\":\"GetProductStreamPageV2\"}"}
+{"at":"2026-10-18T09:53:56.180Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_items_accounted\",\"at\":\"2026-10-18T09:53:56.179Z\",\"items\":0,\"productTiles\":0,\"uniquePageProducts\":0,\"productsAdded\":0,\"duplicateIds\":[],\"nonProductShapes\":[]}"}
+{"at":"2026-10-18T09:53:56.180Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_page_completed\",\"at\":\"2026-10-18T09:53:56.179Z\",\"page\":31,\"items\":0,\"productsAdded\":0,\"products\":977,\"hasNextState\":false}"}
+{"at":"2026-10-18T09:53:56.240Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"stream_total_mismatch\",\"at\":\"2026-10-18T09:53:56.239Z\",\"products\":977,\"expectedTotal\":1003,\"missing\":26}"}
+{"at":"2026-10-18T09:53:56.240Z","event":"collector_console","message":"[aboutyou-collector-event] {\"event\":\"collection_completed\",\"at\":\"2026-10-18T09:53:56.240Z\",\"products\":977,\"pages\":31,\"mode\":\"direct-stream\",\"stopped\":false}"}
+{"at":"2026-10-18T09:53:54.269Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":221}
+{"at":"2026-10-18T09:53:54.269Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:54.270Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":86676}
+{"at":"2026-10-18T09:53:54.270Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:54.270Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":86250}
+{"at":"2026-10-18T09:53:54.270Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:54.272Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:54.275Z","event":"stream_items_accounted","items":32,"productTiles":32,"uniquePageProducts":32,"productsAdded":32,"duplicateIds":[],"nonProductShapes":[]}
+{"at":"2026-10-18T09:53:54.275Z","event":"stream_page_completed","page":25,"items":32,"productsAdded":32,"products":819,"hasNextState":true}
+{"at":"2026-10-18T09:53:54.335Z","event":"stream_page_attempt_started","page":26,"attempt":1,"products":819}
+{"at":"2026-10-18T09:53:54.335Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:54.548Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":213}
+{"at":"2026-10-18T09:53:54.549Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:54.550Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":84982}
+{"at":"2026-10-18T09:53:54.550Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:54.550Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":84556}
+{"at":"2026-10-18T09:53:54.550Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:54.553Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:54.555Z","event":"stream_items_accounted","items":32,"productTiles":32,"uniquePageProducts":32,"productsAdded":32,"duplicateIds":[],"nonProductShapes":[]}
+{"at":"2026-10-18T09:53:54.555Z","event":"stream_page_completed","page":26,"items":32,"productsAdded":32,"products":851,"hasNextState":true}
+{"at":"2026-10-18T09:53:54.615Z","event":"stream_page_attempt_started","page":27,"attempt":1,"products":851}
+{"at":"2026-10-18T09:53:54.616Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:55.002Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":386}
+{"at":"2026-10-18T09:53:55.002Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:55.007Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":79656}
+{"at":"2026-10-18T09:53:55.007Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:55.007Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":79230}
+{"at":"2026-10-18T09:53:55.007Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:55.010Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:55.012Z","event":"stream_items_accounted","items":31,"productTiles":31,"uniquePageProducts":31,"productsAdded":31,"duplicateIds":[],"nonProductShapes":[]}
+{"at":"2026-10-18T09:53:55.012Z","event":"stream_page_completed","page":27,"items":31,"productsAdded":31,"products":882,"hasNextState":true}
+{"at":"2026-10-18T09:53:55.072Z","event":"stream_page_attempt_started","page":28,"attempt":1,"products":882}
+{"at":"2026-10-18T09:53:55.072Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:55.291Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":219}
+{"at":"2026-10-18T09:53:55.291Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:55.292Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":79823}
+{"at":"2026-10-18T09:53:55.292Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:55.292Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":79397}
+{"at":"2026-10-18T09:53:55.292Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:55.295Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:55.299Z","event":"stream_items_accounted","items":32,"productTiles":32,"uniquePageProducts":32,"productsAdded":32,"duplicateIds":[],"nonProductShapes":[]}
+{"at":"2026-10-18T09:53:55.299Z","event":"stream_page_completed","page":28,"items":32,"productsAdded":32,"products":914,"hasNextState":true}
+{"at":"2026-10-18T09:53:55.359Z","event":"stream_page_attempt_started","page":29,"attempt":1,"products":914}
+{"at":"2026-10-18T09:53:55.359Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:55.578Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":219}
+{"at":"2026-10-18T09:53:55.578Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:55.578Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":67525}
+{"at":"2026-10-18T09:53:55.578Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:55.578Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":67099}
+{"at":"2026-10-18T09:53:55.578Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:55.580Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:55.582Z","event":"stream_items_accounted","items":32,"productTiles":32,"uniquePageProducts":32,"productsAdded":32,"duplicateIds":[],"nonProductShapes":[]}
+{"at":"2026-10-18T09:53:55.582Z","event":"stream_page_completed","page":29,"items":32,"productsAdded":32,"products":946,"hasNextState":true}
+{"at":"2026-10-18T09:53:55.643Z","event":"stream_page_attempt_started","page":30,"attempt":1,"products":946}
+{"at":"2026-10-18T09:53:55.643Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:55.939Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":296}
+{"at":"2026-10-18T09:53:55.939Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:55.940Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":91503}
+{"at":"2026-10-18T09:53:55.940Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:55.940Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":91028}
+{"at":"2026-10-18T09:53:55.940Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:55.943Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:55.947Z","event":"stream_items_accounted","items":31,"productTiles":31,"uniquePageProducts":31,"productsAdded":31,"duplicateIds":[],"nonProductShapes":[]}
+{"at":"2026-10-18T09:53:55.947Z","event":"stream_page_completed","page":30,"items":31,"productsAdded":31,"products":977,"hasNextState":true}
+{"at":"2026-10-18T09:53:56.007Z","event":"stream_page_attempt_started","page":31,"attempt":1,"products":977}
+{"at":"2026-10-18T09:53:56.008Z","event":"request_started","label":"grpc:GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:56.178Z","event":"request_completed","label":"grpc:GetProductStreamPageV2","status":200,"durationMs":170}
+{"at":"2026-10-18T09:53:56.179Z","event":"grpc_body_read_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:56.179Z","event":"grpc_body_read_completed","method":"GetProductStreamPageV2","bytes":1154}
+{"at":"2026-10-18T09:53:56.179Z","event":"grpc_frame_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:56.179Z","event":"grpc_frame_decode_completed","method":"GetProductStreamPageV2","bytes":956}
+{"at":"2026-10-18T09:53:56.179Z","event":"grpc_proto_decode_started","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:56.179Z","event":"grpc_proto_decode_completed","method":"GetProductStreamPageV2"}
+{"at":"2026-10-18T09:53:56.179Z","event":"stream_items_accounted","items":0,"productTiles":0,"uniquePageProducts":0,"productsAdded":0,"duplicateIds":[],"nonProductShapes":[]}
+{"at":"2026-10-18T09:53:56.179Z","event":"stream_page_completed","page":31,"items":0,"productsAdded":0,"products":977,"hasNextState":false}
+{"at":"2026-10-18T09:53:56.239Z","event":"stream_total_mismatch","products":977,"expectedTotal":1003,"missing":26}
+{"at":"2026-10-18T09:53:56.240Z","event":"collection_completed","products":977,"pages":31,"mode":"direct-stream","stopped":false}
+{"at":"2026-10-18T09:53:56.358Z","event":"direct_collection_completed","products":977,"expectedTotal":1003,"pages":31,"mode":"direct-stream","complete":false}
+{"at":"2026-10-18T09:53:56.381Z","event":"collection_normalized","received":977,"valid":977,"rejected":0,"expectedTotal":1003,"maxProducts":1500,"rateLimited":false}
+{"at":"2026-10-18T09:53:56.389Z","event":"diagnosis_completed","products":977,"pages":31,"expectedTotal":1003,"mode":"direct-stream","complete":false,"terminationReason":"stream-exhausted","rateLimited":false,"retryAfterSeconds":null,"error":"Product stream exhausted below expected total: 977/1003","durationMs":15521,"requestedLimit":1500,"directory":"/home/runner/work/AboutYou/AboutYou/test-results/catalog-diagnostics/2026-10-18T09-53-40-855Z"}

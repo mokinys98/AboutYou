@@ -56,7 +56,7 @@ export async function runCatalogQueue(env: CatalogQueueEnv): Promise<void> {
       claimedCount += 1;
       const remainingMs = deadline - Date.now();
       if (remainingMs < 60_000) {
-        await finishTask(db, task, false, null, 0, 0, "Darbo biudžetas baigėsi prieš pradedant rinkimą.", false, null);
+        await finishTask(db, task, { error: "Darbo biudžetas baigėsi prieš pradedant rinkimą." });
         break;
       }
       const outcome = await collectTask(db, browser, task, env, Math.min(env.SYNC_COLLECTION_TIMEOUT_MS, remainingMs - 30_000));
@@ -81,6 +81,8 @@ async function collectTask(
 ): Promise<{ wroteProducts: boolean; rateLimited: boolean }> {
   let context: BrowserContext | null = null;
   let heartbeat: ReturnType<typeof setInterval> | undefined;
+  let rawExpectedTotal: number | null = null;
+  let visibleTotal: number | null = null;
   try {
     logEvent("catalog_queue_task_started", { task_id: task.task_id, cycle_id: task.cycle_id, target: task.target_label, part: task.part_key, attempt: task.attempt });
     context = await browser.newContext({ locale: "lt-LT", timezoneId: "Europe/Vilnius" });
@@ -99,6 +101,8 @@ async function collectTask(
       onProgress: (progress) => logEvent("catalog_queue_progress", { task_id: task.task_id, ...progress }),
       onDiagnostic: ({ event, at, ...details }) => logEvent("aboutyou_collection_diagnostic", { task_id: task.task_id, cycle_id: task.cycle_id, collection_event: event, collection_event_at: at, ...details })
     });
+    rawExpectedTotal = result.expectedTotal;
+    visibleTotal = result.visibleTotal ?? null;
     const products = mapProducts(result.products, task);
     let saved = 0;
     for (const [index, batch] of chunks(products, CATALOG_DB_BATCH_SIZE).entries()) {
@@ -125,10 +129,17 @@ async function collectTask(
       saved += batchResult.saved;
     }
     const decision = catalogCollectionDecision({ ...result, products }, env.SYNC_MAX_PRODUCTS);
-    const status = await finishTask(db, task, decision.accepted, result.expectedTotal, products.length, result.pages, decision.issue, result.rateLimited ?? false, result.retryAfterSeconds ?? null);
+    const status = await finishTask(db, task, {
+      complete: decision.accepted, expectedTotal: result.expectedTotal,
+      collectedCount: products.length, pagesCount: result.pages, error: decision.issue,
+      rateLimited: result.rateLimited, retryAfterSeconds: result.retryAfterSeconds,
+      completionTotal: decision.completionTotal, reconciliationEligible: decision.reconciliationEligible
+    });
     logEvent("catalog_queue_task_finished", {
       task_id: task.task_id, cycle_id: task.cycle_id, status, saved, collected: products.length,
-      expected_total: result.expectedTotal, pages: result.pages, mode: result.mode,
+      expected_total: result.expectedTotal,
+      visible_total: result.visibleTotal ?? null, completion_total: decision.completionTotal,
+      pages: result.pages, mode: result.mode,
       termination_reason: result.terminationReason, completion_quality: decision.quality,
       reconciliation_eligible: decision.reconciliationEligible, coverage: decision.coverage, issue: decision.issue
     });
@@ -136,11 +147,14 @@ async function collectTask(
   } catch (error) {
     const rateLimited = error instanceof AboutYouRateLimitError;
     const message = safeError(error);
-    const status = await finishTask(db, task, false, null, 0, 0, message, rateLimited, null).catch((finishError) => {
+    const status = await finishTask(db, task, { error: message, rateLimited }).catch((finishError) => {
       logEvent("catalog_queue_finish_failed", { task_id: task.task_id, error: safeError(finishError) });
       return "finish_failed";
     });
-    logEvent("catalog_queue_task_failed", { task_id: task.task_id, cycle_id: task.cycle_id, status, rate_limited: rateLimited, error: message });
+    logEvent("catalog_queue_task_failed", {
+      task_id: task.task_id, cycle_id: task.cycle_id, status, rate_limited: rateLimited,
+      expected_total: rawExpectedTotal, visible_total: visibleTotal, completion_total: null, error: message
+    });
     return { wroteProducts: false, rateLimited };
   } finally {
     if (heartbeat) clearInterval(heartbeat);
@@ -149,13 +163,18 @@ async function collectTask(
 }
 
 async function finishTask(
-  db: QueueDb, task: ClaimedTask, complete: boolean, expectedTotal: number | null,
-  collectedCount: number, pagesCount: number, error: string | null, rateLimited: boolean, retryAfterSeconds: number | null
+  db: QueueDb, task: ClaimedTask,
+  result: {
+    complete?: boolean; expectedTotal?: number | null; collectedCount?: number; pagesCount?: number;
+    error: string | null; rateLimited?: boolean; retryAfterSeconds?: number | null;
+    completionTotal?: number | null; reconciliationEligible?: boolean;
+  }
 ): Promise<string> {
-  const { data, error: finishError } = await db.rpc("finish_catalog_collection_task", {
-    p_task_id: task.task_id, p_lease_token: task.lease_token, p_complete: complete,
-    p_expected_total: expectedTotal, p_collected_count: collectedCount, p_pages_count: pagesCount,
-    p_error: error, p_rate_limited: rateLimited, p_retry_after_seconds: retryAfterSeconds
+  const { data, error: finishError } = await db.rpc("finish_catalog_collection_task_with_coverage", {
+    p_task_id: task.task_id, p_lease_token: task.lease_token, p_complete: result.complete ?? false,
+    p_expected_total: result.expectedTotal ?? null, p_collected_count: result.collectedCount ?? 0, p_pages_count: result.pagesCount ?? 0,
+    p_error: result.error, p_rate_limited: result.rateLimited ?? false, p_retry_after_seconds: result.retryAfterSeconds ?? null,
+    p_completion_total: result.completionTotal ?? null, p_reconciliation_eligible: result.reconciliationEligible ?? false
   });
   if (finishError) throw finishError;
   return String(data);

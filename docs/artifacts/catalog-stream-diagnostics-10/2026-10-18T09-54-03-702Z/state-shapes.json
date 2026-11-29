@@ -1,0 +1,261 @@
+[
+  {
+    "key": "\"aysa_api.services.navigation.v1.NavigationService/GetHeaderBulk:5130719364992837\"",
+    "shape": {
+      "data": {
+        "genderSwitch": {
+          "targetGroups": {
+            "targetGroups": {
+              "length": 3,
+              "example": {
+                "path": {
+                  "url": "string",
+                  "external": "boolean"
+                },
+                "targetGroup": "number",
+                "label": "string",
+                "categoryId": "number"
+              }
+            }
+          },
+          "appliedTargetGroup": "number",
+          "recommendedTargetGroup": "number"
+        },
+        "navBar": {
+          "items": {
+            "length": 11,
+            "example": {
+              "label": "string",
+              "url": {
+                "url": "string",
+                "external": "boolean"
+              },
+              "badges": {
+                "length": 0,
+                "example": null
+              },
+              "flyout": {
+                "containers": {
+                  "length": 2,
+                  "example": {
+                    "type": "..."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "metaBarSection": {
+          "links": {
+            "length": 1,
+            "example": {
+              "link": {
+                "label": "string",
+                "linkTarget": {
+                  "url": "string",
+                  "external": "boolean"
+                }
+              },
+              "type": "number"
+            }
+          },
+          "countrySwitch": {
+            "selectedShop": {
+              "flag": {
+                "url": "string",
+                "description": "string",
+                "external": "boolean"
+              },
+              "countryLabel": "string"
+            },
+            "countries": {
+              "length": 27,
+              "example": {
+                "flag": {
+                  "url": "string",
+                  "description": "string",
+                  "external": "boolean"
+                },
+                "countryName": "string",
+                "link": {
+                  "url": "string",
+                  "external": "boolean"
+                },
+                "isCurrentCountry": "boolean"
+              }
+            }
+          }
+        },
+        "trailers": {
+          "grpc-status": {
+            "length": 1,
+            "example": "string"
+          },
+          "x-tadarida-possible-ab-tests": {
+            "length": 3,
+            "example": "string"
+          }
+        }
+      }
+    }
+  },
+  {
+    "key": "\"aysa_api.services.navigation.v1.NavigationService/GetHeaderUsps:7600397533506557\"",
+    "shape": {
+      "data": {
+        "usps": {
+          "length": 3,
+          "example": {
+            "label": "string",
+            "image": {
+              "url": "string",
+              "description": "string",
+              "external": "boolean"
+            },
+            "isVip": "boolean",
+            "isSecondHand": "boolean",
+            "href": "string"
+          }
+        },
+        "trailers": {
+          "grpc-status": {
+            "length": 1,
+            "example": "string"
+          }
+        }
+      }
+    }
+  },
+  {
+    "key": "\"aysa_api.services.navigation.v1.NavigationService/GetFooterStatic:6629140353216116\"",
+    "shape": {
+      "data": {
+        "footer": {
+          "usps": {
+            "length": 4,
+            "example": {
+              "label": "string",
+              "image": {
+                "url": "string",
+                "description": "string",
+                "external": "boolean"
+              },
+              "isVip": "boolean",
+              "isSecondHand": "boolean",
+              "href": "string"
+            }
+          },
+          "paymentDeliveryMethods": {
+            "length": 8,
+            "example": {
+              "image": {
+                "url": "string",
+                "description": "string",
+                "external": "boolean"
+              },
+              "deprecatedHref": "string",
+              "link": {
+                "url": "string",
+                "external": "boolean"
+              }
+            }
+          },
+          "linksSections": {
+            "length": 2,
+            "example": {
+              "title": "string",
+              "links": {
+                "length": 20,
+                "example": {
+                  "deprecatedLabel": "string",
+                  "label": {
+                    "text": "..."
+                  },
+                  "action": {
+                    "$case": "...",
+                    "href": "..."
+                  }
+                }
+              }
+            }
+          },
+          "contactInfo": {
+            "length": 6,
+            "example": {
+              "type": {
+                "$case": "string",
+                "socialLink": {
+                  "image": {
+                    "url": "...",
+                    "description": "...",
+                    "external": "..."
+                  },
+                  "href": "string"
+                }
+              }
+            }
+          },
+          "serviceLinks": {
+            "length": 4,
+            "example": {
+              "deprecatedLabel": "string",
+              "label": {
+                "text": "string"
+              },
+              "action": {
+                "$case": "string",
+                "href": {
+                  "url": "string",
+                  "external": "boolean"
+                }
+              }
+            }
+          },
+          "legalLinks": {
+            "length": 9,
+            "example": {
+              "deprecatedLabel": "string",
+              "label": {
+                "text": "string"
+              },
+              "action": {
+                "$case": "string",
+                "href": {
+                  "url": "string",
+                  "external": "boolean"
+                }
+              }
+            }
+          },
+          "copyright": "string",
+          "certificateLinks": {
+            "length": 1,
+            "example": {
+              "label": "string",
+              "href": "string",
+              "image": {
+                "url": "string",
+                "description": "string",
+                "external": "boolean"
+              }
+            }
+          },
+          "disclaimers": {
+            "length": 4,
+            "example": "string"
+          },
+          "groupedSections": {
+            "length": 0,
+            "example": null
+          }
+        },
+        "trailers": {
+          "grpc-status": {
+            "length": 1,
+            "example": "string"
+          }
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,26 @@
+# Katalogo filtravimas ir read modelių atnaujinimas
+
+**Būsena 2026-10-18:** katalogo DB refresh incidentas išspręstas pagal stebėtą apkrovą. Filtrų tikslumo ir produkcinės sąsajos priėmimas yra atskiras, dar neužbaigtas darbas. Ši santrauka pakeičia buvusį `docs/katalogo-filtravimas/` diagnostikos aplanką; ankstesnių matavimų detalės lieka Git istorijoje.
+
+## Kaip veikia katalogas
+
+Cloudflare grafikas kas 15 min. pažadina katalogo rinkimo eilę, o valandinis grafikas inicijuoja metaduomenų rinkimą. Šaltinių pakeitimai padidina `catalog_read_model_refresh_state.requested_version`. Atskiras Supabase `pg_cron` darbas `catalog-read-model-refresh` kas 5 min. palygina ją su `completed_version`: jei skirtumo nėra, grąžina `clean`; jei yra, nuosekliai atnaujina katalogo ir facetų materializuotus vaizdus, perskaičiuoja statinius dydžių facetus ir išvalo DB facetų cache. Advisory lock saugo nuo lygiagrečių refresh. Svetainė skaito šiuos modelius per API. [Rinkimo eilės planas](KATALOGO_RINKIMO_EILES_PLANAS.md) aprašo šaltinių darbus; [refresh metrikų migracija](../supabase/migrations/20261018100000_persist_catalog_refresh_metrics.sql) įrašo kiekvieno paleidimo baigtį ir devynių fazių trukmes.
+
+## Incidentas ir dabartinis rezultatas
+
+Iki pataisų sunkūs `REFRESH MATERIALIZED VIEW CONCURRENTLY` darbai dažnai artėjo prie 300 s ribos arba ją pasiekdavo. `catalog_items_read` heap buvo išaugęs iki maždaug 38 GB; naudotojo atliktas `VACUUM` jį sumažino iki maždaug 1,4 GB, tačiau vien valymas neišsprendė ilgo refresh. Buvo optimizuotas dydžių facetų materializuotas modelis ir atliktas kontroliuotas perjungimas. Tiksli visų ankstesnio lėto SQL plano sąnaudų priežastis nėra galutinai įrodyta; užfiksuoti brangūs pilni ciklai ir negyvų eilučių kaupimosi mechanizmas.
+
+Po pakeitimų vienas rankinis pilnas ciklas truko 133,407 s. Per vėlesnį 11 val. 47 min. stebėjimą užregistruotas 41 natūralus `refreshed` ir 99 `clean`, be `busy`, `failed` ar timeout. Sunkių ciklų mediana buvo 126,494 s, 95-asis procentilis 177,916 s, maksimumas 197,624 s. Šeši sunkūs ir dvylika `clean` ciklų turėjo griežtas prieš/po statistikos poras: sunkieji didino `catalog_items_read` negyvų eilučių **įvertį**, bet nė viename iš šešių jo failų dydis neaugo; `clean` didžiųjų vaizdų nerašė. Per visą langą pagrindinio vaizdo bendras dydis sumažėjo 155 648 baitais, autovacuum skaičius padidėjo nuo 361 iki 391. Tai nerodo spartaus naujo failų augimo, tačiau nenustato seniau užimtos vietos fizinio bloat dydžio. Likę maždaug 6,6 GB apima ir maždaug 5,5 GB indeksų; šių skaičių negalima vadinti vien bloat.
+
+2026-10-18 09:09 UTC tik skaitymo VPS patikra rodė aktyvų penkių minučių refresh cron, `requested_version=completed_version=3283`, `last_error=NULL`; abu DB cron darbai aktyvūs. Esamą 5 min. grafiką ir 5 min. timeout paliekame. API Edge atsakymas šviežias iki 5 min., naršyklės facetų cache taip pat galioja 5 min.; klaidos atveju API gali grąžinti iki 24 val. senumo atsakymą. DB refresh neišvalo šių dviejų cache sluoksnių, todėl griežta 5 min. matomumo vartotojui garantija neįrodyta.
+
+## Filtravimo rezultatai ir likęs darbas
+
+Istoriniai tiesioginiai SQL planai po effective dydžių modelio pakeitimų: „tik juoda“ dviejų facetų dalių suma sumažėjo nuo 10,915 iki 5,126 s, „žemiau LPL + juoda“ – nuo 6,891 iki 2,239 s. Tai nėra viso API laikas. Atskiroje 120 cache miss/hit porų autentifikuoto API imtyje gauta 240/240 HTTP 200, miss p95 4,643 s ir hit p95 0,354 s. Tai atitiko 8 s priėmimo ribą, bet ne pageidautiną 1–2 s atsaką. Šiuos senesnius matavimus reikia pakartoti po galutinio produkcinio diegimo, kurio revision ir būsena nepatvirtinti.
+
+Dydžių normalizavimas skiria 18 domenų: aiškius drabužių raidinius dydžius suveda į standartinius raktus, žinomas `W × L` kelnių poras išlaiko, o dviprasmiškus skaitinius intervalus palieka atskirus. [Kelnių aprašų migracija](../supabase/migrations/20261009110000_normalize_trouser_length_facets.sql) istoriniame plane dar nebuvo patvirtinta kaip pritaikyta VPS; jos [skaitymo patikra](../supabase/tests/VERIFY_20261009110000_normalize_trouser_length_facets.sql) išsaugota atskirai. Paskutinis formalus viso filtravimo plano įvertis buvo **20/100**; refresh incidento uždarymas savaime neužbaigia produkto priėmimo.
+
+- **TODO 1.** Patikrinti kelnių migracijos VPS būseną ir rezultatų atitiktį, prieš svarstant jos vykdymą. Taip išvengiama pakartotinio pakeitimo pagal pasenusį plano įrašą.
+- **TODO 2.** Produkcijoje sutikrinti produktų ir facetų kiekius, `otherSizes`, senus dydžių tokenus, `42,5`, override bei alertų paritetą. Tai patvirtins filtrų teisingumą, kurio vien SQL apibrėžimai neįrodo.
+- **TODO 3.** Patvirtinti produkcinio diegimo revision, pakartoti autentifikuoto API miss/hit matavimą ir patikrinti HTTP 200 bei <8 s atsaką aktyvaus refresh metu. Desktop ir mobile išbandyti penkis greitus pasirinkimus, atidaryto filtrų meniu stabilumą, pasirinktų nulinių kiekių išlaikymą, lėtą tinklą ir pasenusių atsakymų lenktynes, Back/Forward, reload, kelių skirtukų cache, klaviatūrą ir ekrano skaitytuvą.
+- **TODO 4.** Per sunkius ciklus išmatuoti VPS CPU ir disko I/O. Jei reikia susigrąžinti diską arba įvesti griežtą šviežumo terminą, atskirai išmatuoti fizinę vaizdų vietą ir sutarti produkto SLA; tik tada keisti valymą, cron ar cache strategiją.

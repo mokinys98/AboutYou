@@ -20,30 +20,37 @@ function harness(overrides: Record<string, unknown> = {}) {
   const state = {
     products: new Map([["1", { productId: "1" }]]), collectionTarget: 10,
     loadingAll: false, stopLoading: false, cards: [],
-    stream: { nextState: new Uint8Array([1]), total: 10, pages: 0, directError: "", exhausted: false, networkInitialized: true, fallbackComplete: false, rateLimited: false, stopped: false }
+    stream: {
+      nextState: new Uint8Array([1]), total: 10, visibleTotal: null, visibleTotalCandidate: null,
+      visibleTotalResponseCount: 0, visibleTotalResponseIds: new Set(), visibleTotalInvalid: false,
+      visibleTotalConflict: false, collectionStarted: false, completenessError: "", pages: 0,
+      directError: "", exhausted: false, networkInitialized: true, fallbackComplete: false,
+      rateLimited: false, stopped: false
+    }
   };
   const context = {
     STATE: state, Uint8Array, AbortController, setTimeout, clearTimeout,
-    DIRECT_REQUEST_TIMEOUT_MS: 10, DIRECT_ALL_MAX_PAGES: 200,
+    DIRECT_REQUEST_TIMEOUT_MS: 10, DIRECT_ALL_MAX_PAGES: 200, MAX_TRAVERSAL_NODES: 100_000,
     AUTOMATION_MODE: false, recordDiagnostic: vi.fn(),
     parseInitialState: vi.fn(), scanCards: vi.fn(), sleep: async () => {},
     renderResults: vi.fn(), updateStatus: vi.fn(), safeDiagnosticError: String,
-    collectProductTiles: (items: unknown, visit: (item: unknown) => void) => (Array.isArray(items) ? items : [items]).forEach(visit),
     productFromTile: (item: unknown) => item,
-    upsertProduct: (item: { productId: string }) => state.products.set(item.productId, item),
+    upsertProduct: (item: { productId: string }) => { if (item.productId) state.products.set(String(item.productId), item); },
     rememberProductStreamState: (data: { nextState?: Uint8Array }) => { if (data.nextState?.length) state.stream.nextState = new Uint8Array(data.nextState); },
     ...overrides
   };
   const api = runInNewContext([
-    implementation("collectStreamItems"), implementation("loadProductsFast"), implementation("collectionSnapshot"), implementation("fetchWithTimeout"),
-    "({ loadProductsFast, collectionSnapshot, fetchWithTimeout })"
+    implementation("collectStreamItems"), implementation("isNonProductDecoration"), implementation("collectProductTiles"),
+    implementation("observeVisibleTotal"), implementation("resetVisibleTotalTracking"), implementation("loadProductsFast"),
+    implementation("collectionSnapshot"), implementation("fetchWithTimeout"),
+    "({ collectStreamItems, observeVisibleTotal, resetVisibleTotalTracking, loadProductsFast, collectionSnapshot, fetchWithTimeout })"
   ].join("\n"), context);
   return { state, context, api };
 }
 
 describe("userscript stream reliability", () => {
   it("does not report three duplicate pages as exhausted", async () => {
-    const fetchPage = vi.fn(async () => ({ items: [{ productId: "1" }], nextState: new Uint8Array([2]) }));
+    const fetchPage = vi.fn(async () => ({ items: [{ productTile: { productId: "1" } }], nextState: new Uint8Array([2]) }));
     const { api, state } = harness({ fetchNextProductStreamPage: fetchPage });
     await api.loadProductsFast(10);
     expect(fetchPage).toHaveBeenCalledTimes(3);
@@ -55,6 +62,7 @@ describe("userscript stream reliability", () => {
     await api.loadProductsFast(10);
     expect(api.collectionSnapshot().complete).toBe(false);
     expect(api.collectionSnapshot().terminationReason).toBe("stream-exhausted");
+    expect(api.collectionSnapshot().sourceCountMismatch).toBe(true);
   });
   it("accepts a small initial catalog without requesting another page", async () => {
     const fetchPage = vi.fn();
@@ -79,5 +87,55 @@ describe("userscript stream reliability", () => {
       text: () => new Promise((_resolve, reject) => init.signal.addEventListener("abort", () => reject(new Error("body aborted"))))
     }) });
     await expect(api.fetchWithTimeout("https://example.test", {}, "test", (response: { text: () => Promise<string> }) => response.text())).rejects.toThrow("body aborted");
+  });
+  it("excludes progress, ad, and recommendation decorations even when they contain a tile", () => {
+    const { api, state, context } = harness();
+    api.collectStreamItems([
+      { type: { $case: "streamProgress", streamProgress: { progressCount: 32, totalCount: 936 } } },
+      { type: { $case: "sponsoredContent", sponsoredContent: { productTile: { productId: "ad" } } } },
+      { type: { $case: "sponsoredContentLane", sponsoredContentLane: { productTile: { productId: "ad-lane" } } } },
+      { type: { $case: "outfitRecommendation", outfitRecommendation: { productTile: { productId: "recommendation" } } } },
+      { wrappers: [{ sponsoredContent: { productTile: { productId: "nested-ad" } } }] },
+      { productTile: { productId: "2" } }
+    ]);
+    expect(Array.from(state.products.keys()).sort()).toEqual(["1", "2"]);
+    const accounting = vi.mocked(context.recordDiagnostic).mock.calls.find(([event]) => event === "stream_items_accounted")?.[1] as { productTiles: number; nonProductShapes: unknown[] };
+    expect(accounting.productTiles).toBe(1);
+    expect(accounting.nonProductShapes).toHaveLength(5);
+  });
+  it("confirms a visible total only across two distinct matching decoded responses", () => {
+    const { api, state } = harness();
+    const progress = [{ type: { $case: "streamProgress", streamProgress: { progressCount: 32, totalCount: 936 } } }];
+    api.observeVisibleTotal(progress, "initial-network");
+    expect(api.collectionSnapshot().visibleTotal).toBeUndefined();
+    api.observeVisibleTotal(progress, "initial-network");
+    expect(api.collectionSnapshot().visibleTotal).toBeUndefined();
+    api.observeVisibleTotal(progress, "continuation-1");
+    expect(api.collectionSnapshot().visibleTotal).toBe(936);
+    expect(api.collectionSnapshot().visibleTotalResponseCount).toBe(2);
+    expect(state.stream.total).toBe(10);
+  });
+  it("never trusts invalid or conflicting visible totals", () => {
+    const invalid = harness();
+    invalid.api.observeVisibleTotal([{ type: { $case: "streamProgress", streamProgress: { totalCount: 936 } } }], "initial-network");
+    invalid.api.observeVisibleTotal([{ type: { $case: "streamProgress", streamProgress: { totalCount: 0 } } }], "continuation-1");
+    expect(invalid.api.collectionSnapshot().visibleTotal).toBeUndefined();
+    expect(invalid.api.collectionSnapshot().visibleTotalStatus).toBe("invalid");
+
+    const conflicting = harness();
+    conflicting.api.observeVisibleTotal([{ type: { $case: "streamProgress", streamProgress: { totalCount: 936 } } }], "initial-network");
+    conflicting.api.observeVisibleTotal([{ type: { $case: "streamProgress", streamProgress: { totalCount: 935 } } }], "continuation-1");
+    expect(conflicting.api.collectionSnapshot().visibleTotal).toBeUndefined();
+    expect(conflicting.api.collectionSnapshot().visibleTotalStatus).toBe("conflict");
+  });
+  it("clears visible-total confirmation state on reset", () => {
+    const { api, state } = harness();
+    const progress = [{ type: { $case: "streamProgress", streamProgress: { totalCount: 936 } } }];
+    api.observeVisibleTotal(progress, "initial-network");
+    api.observeVisibleTotal(progress, "continuation-1");
+    expect(api.collectionSnapshot().visibleTotal).toBe(936);
+    api.resetVisibleTotalTracking();
+    expect(api.collectionSnapshot().visibleTotal).toBeUndefined();
+    expect(state.stream.visibleTotalResponseCount).toBe(0);
   });
 });

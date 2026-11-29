@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { parseFilters } from "./index";
 
 const manifest = JSON.parse(readFileSync(fileURLToPath(new URL(
-  "../../../docs/katalogo-filtravimas/API_SCENARIJAI_2026-10-04.json",
+  "./fixtures/catalog_api_scenarios_2026-10-04.json",
   import.meta.url
 )), "utf8")) as {
   groups: string[];

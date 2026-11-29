@@ -65,6 +65,9 @@ export interface CollectionResult {
   products: Product[];
   pages: number;
   expectedTotal: number | null;
+  visibleTotal?: number;
+  normalizationRejected?: number;
+  sourceCountMismatch?: boolean;
   mode: "direct-stream" | "scroll-fallback" | "initial-state" | "initial-state+scroll";
   complete: boolean;
   terminationReason: CollectionTerminationReason;
@@ -76,6 +79,7 @@ export interface CollectionResult {
 export interface CollectionProgress {
   products: number;
   expectedTotal: number | null;
+  visibleTotal?: number;
   pages: number;
   mode: CollectionResult["mode"];
 }
@@ -1097,6 +1101,10 @@ type BrowserCollection = {
   }>;
   productCount: number;
   expectedTotal: number | null;
+  visibleTotal?: number;
+  visibleTotalResponseCount?: number;
+  visibleTotalStatus?: "confirmed" | "unconfirmed" | "invalid" | "conflict";
+  sourceCountMismatch?: boolean;
   pages: number;
   loading: boolean;
   mode: "direct-stream" | "scroll-fallback";
@@ -1156,6 +1164,7 @@ async function collectFromDirectStream(
         options.onProgress?.({
           products: state.snapshot.productCount,
           expectedTotal: state.snapshot.expectedTotal,
+          visibleTotal: state.snapshot.visibleTotal,
           pages: state.snapshot.pages,
           mode: state.snapshot.mode
         });
@@ -1203,6 +1212,13 @@ async function collectFromDirectStream(
   emitCollectionDiagnostic(options, "direct_collection_completed", {
     products: result.productCount,
     expectedTotal: result.expectedTotal,
+    visibleTotal: result.mode === "direct-stream" ? result.visibleTotal ?? null : null,
+    visibleTotalSource: result.mode === "direct-stream" && result.visibleTotal !== undefined ? "streamProgress.totalCount" : null,
+    visibleTotalStatus: result.mode === "direct-stream" ? result.visibleTotalStatus ?? "unconfirmed" : null,
+    visibleTotalConfirmingResponses: result.mode === "direct-stream" && result.visibleTotal !== undefined
+      ? result.visibleTotalResponseCount ?? 0
+      : 0,
+    sourceCountMismatch: result.mode === "direct-stream" ? result.sourceCountMismatch === true : false,
     pages: result.pages,
     mode: result.mode,
     complete: result.complete
@@ -1236,18 +1252,31 @@ async function collectFromDirectStream(
   }).filter((item): item is RawProduct => item !== null);
   const normalizedProducts = raw.map(normalizeRawProduct).filter((item): item is Product => item !== null);
   const products = normalizedProducts.slice(0, maxProducts);
+  const normalizationRejected = result.products.length - normalizedProducts.length;
   emitCollectionDiagnostic(options, "collection_normalized", {
-    received: result.products.length, valid: products.length,
-    rejected: result.products.length - normalizedProducts.length,
-    expectedTotal: result.expectedTotal, maxProducts, rateLimited: result.rateLimited ?? false
+    received: result.products.length,
+    valid: products.length,
+    rejected: normalizationRejected,
+    rawValid: raw.length,
+    normalized: normalizedProducts.length,
+    returned: products.length,
+    normalizationRejected,
+    truncatedByLimit: normalizedProducts.length - products.length,
+    expectedTotal: result.expectedTotal,
+    visibleTotal: result.mode === "direct-stream" ? result.visibleTotal ?? null : null,
+    maxProducts,
+    rateLimited: result.rateLimited ?? false
   });
-  if (result.error) console.warn(`[aboutyou-provider] Rinkimo fallback priežastis: ${result.error.slice(0, 500)}`);
+  if (result.error && !result.sourceCountMismatch) console.warn(`[aboutyou-provider] Rinkimo fallback priežastis: ${result.error.slice(0, 500)}`);
   if (products.length === 0 && result.rateLimited) throw new AboutYouRateLimitError(result.error || "ABOUT YOU rate limited");
   if (products.length === 0) throw new Error(result.error || "Tiesioginis produkto srautas negrąžino produktų.");
   return {
     products,
     pages: Math.max(1, result.pages),
     expectedTotal: result.expectedTotal,
+    ...(result.mode === "direct-stream" && result.visibleTotal !== undefined ? { visibleTotal: result.visibleTotal } : {}),
+    normalizationRejected,
+    ...(result.mode === "direct-stream" ? { sourceCountMismatch: result.sourceCountMismatch === true } : {}),
     mode: result.mode,
     complete: result.complete && products.length >= Math.min(maxProducts, result.expectedTotal ?? maxProducts),
     terminationReason: result.terminationReason ?? "stalled",

@@ -47,6 +47,13 @@
     stream: {
       nextState: null,
       total: null,
+      visibleTotal: null,
+      visibleTotalCandidate: null,
+      visibleTotalResponseCount: 0,
+      visibleTotalResponseIds: new Set(),
+      visibleTotalInvalid: false,
+      visibleTotalConflict: false,
+      collectionStarted: false,
       basketToken: null,
       preferredProductImageType: undefined,
       sortingChannel: undefined,
@@ -273,6 +280,8 @@
     STATE.filterCheaperThanLpl = false;
     STATE.stream.nextState = null;
     STATE.stream.total = null;
+    resetVisibleTotalTracking();
+    STATE.stream.collectionStarted = false;
     STATE.stream.basketToken = null;
     STATE.stream.preferredProductImageType = undefined;
     STATE.stream.sortingChannel = undefined;
@@ -282,6 +291,7 @@
     STATE.stream.requestController?.abort();
     STATE.stream.requestController = null;
     STATE.stream.directError = "";
+    STATE.stream.completenessError = "";
     STATE.stream.fallbackComplete = false;
     STATE.stream.networkInitialized = false;
     STATE.stream.exhausted = false;
@@ -341,6 +351,9 @@
             const data = descriptor.decodeResponse(new ProtoReader(message), message.length);
             if (STATE.stream.networkInitialized || STATE.stream.pages > 0) return data;
             STATE.products.clear();
+            // The SSR initial state is a copy of this response, so only the
+            // decoded network response contributes to distinct-response proof.
+            observeVisibleTotal(data.items, "initial-network");
             collectStreamItems(data.items);
             rememberProductStreamState(data);
             STATE.stream.networkInitialized = true;
@@ -546,7 +559,7 @@
     const before = STATE.products.size;
     for (const item of items || []) {
       let hasProduct = false;
-      collectProductTiles(item, (tile) => {
+      if (!isNonProductDecoration(item)) collectProductTiles(item, (tile) => {
         hasProduct = true;
         if (tiles.has(tile)) return;
         tiles.add(tile);
@@ -577,18 +590,117 @@
     });
   }
 
+  function resetVisibleTotalTracking() {
+    STATE.stream.visibleTotal = null;
+    STATE.stream.visibleTotalCandidate = null;
+    STATE.stream.visibleTotalResponseCount = 0;
+    STATE.stream.visibleTotalResponseIds = new Set();
+    STATE.stream.visibleTotalInvalid = false;
+    STATE.stream.visibleTotalConflict = false;
+  }
+
+  function observeVisibleTotal(items, responseId) {
+    if (!Array.isArray(items) || typeof responseId !== "string" || !responseId) return;
+    const counts = [];
+    let invalidCount = false;
+    for (const item of items) {
+      const type = item?.type;
+      const progress = type?.$case === "streamProgress" ? type.streamProgress
+        : type && Object.prototype.hasOwnProperty.call(type, "streamProgress") ? type.streamProgress
+        : item && Object.prototype.hasOwnProperty.call(item, "streamProgress") ? item.streamProgress
+        : null;
+      if (!progress || typeof progress !== "object") continue;
+      if (!Object.prototype.hasOwnProperty.call(progress, "totalCount")) continue;
+      const count = progress.totalCount;
+      if (!Number.isSafeInteger(count) || count <= 0) invalidCount = true;
+      else counts.push(count);
+    }
+    if (!counts.length && !invalidCount) return;
+
+    if (STATE.stream.visibleTotalResponseIds.has(responseId)) {
+      recordDiagnostic("visible_total_duplicate_response_ignored", {
+        expectedTotal: STATE.stream.total,
+        distinctResponses: STATE.stream.visibleTotalResponseCount,
+      });
+      return;
+    }
+    STATE.stream.visibleTotalResponseIds.add(responseId);
+
+    if (invalidCount) {
+      STATE.stream.visibleTotalInvalid = true;
+      STATE.stream.visibleTotal = null;
+      recordDiagnostic("visible_total_rejected", {
+        expectedTotal: STATE.stream.total,
+        reason: "invalid_total_count",
+        distinctResponses: STATE.stream.visibleTotalResponseCount,
+      });
+      return;
+    }
+
+    const responseCounts = Array.from(new Set(counts));
+    if (responseCounts.length !== 1) {
+      STATE.stream.visibleTotalConflict = true;
+      STATE.stream.visibleTotal = null;
+      recordDiagnostic("visible_total_rejected", {
+        expectedTotal: STATE.stream.total,
+        reason: "conflicting_counts_in_response",
+        distinctResponses: STATE.stream.visibleTotalResponseCount,
+      });
+      return;
+    }
+
+    const count = responseCounts[0];
+    if (STATE.stream.visibleTotalInvalid || STATE.stream.visibleTotalConflict) return;
+    if (STATE.stream.visibleTotalCandidate !== null && STATE.stream.visibleTotalCandidate !== count) {
+      STATE.stream.visibleTotalConflict = true;
+      STATE.stream.visibleTotal = null;
+      recordDiagnostic("visible_total_rejected", {
+        expectedTotal: STATE.stream.total,
+        reason: "conflicting_response_counts",
+        distinctResponses: STATE.stream.visibleTotalResponseCount + 1,
+      });
+      return;
+    }
+
+    STATE.stream.visibleTotalCandidate = count;
+    STATE.stream.visibleTotalResponseCount += 1;
+    if (STATE.stream.visibleTotalResponseCount >= 2) STATE.stream.visibleTotal = count;
+    recordDiagnostic(STATE.stream.visibleTotal !== null ? "visible_total_confirmed" : "visible_total_observed", {
+      expectedTotal: STATE.stream.total,
+      visibleTotal: count,
+      source: "streamProgress.totalCount",
+      distinctResponses: STATE.stream.visibleTotalResponseCount,
+    });
+  }
+
+  function isNonProductDecoration(item) {
+    if (!item || typeof item !== "object") return false;
+    const decorationKeys = ["sponsoredContent", "sponsoredContentLane", "outfitRecommendation", "streamProgress"];
+    const type = item.type && typeof item.type === "object" ? item.type : null;
+    if (decorationKeys.includes(type?.$case)) return true;
+    return decorationKeys.some((key) =>
+      Object.prototype.hasOwnProperty.call(item, key) || (type && Object.prototype.hasOwnProperty.call(type, key))
+    );
+  }
+
   function collectProductTiles(value, onTile) {
     const pending = [value];
     const seen = new WeakSet();
     let visited = 0;
     while (pending.length && visited < MAX_TRAVERSAL_NODES) {
       const item = pending.pop();
-      if (!item || typeof item !== "object" || ArrayBuffer.isView(item) || seen.has(item)) continue;
+      if (!item || typeof item !== "object" || ArrayBuffer.isView(item) || seen.has(item) || isNonProductDecoration(item)) continue;
       seen.add(item);
       visited += 1;
       if (item.productTile?.productId) onTile(item.productTile);
       if (item.type?.productSection?.productTile?.productId) onTile(item.type.productSection.productTile);
-      pending.push(...(Array.isArray(item) ? item : Object.values(item)));
+      if (Array.isArray(item)) pending.push(...item);
+      else {
+        for (const [key, child] of Object.entries(item)) {
+          if (["sponsoredContent", "sponsoredContentLane", "outfitRecommendation", "streamProgress"].includes(key)) continue;
+          pending.push(child);
+        }
+      }
     }
     if (pending.length) {
       recordDiagnostic("product_tile_traversal_limited", { visited, remaining: pending.length });
@@ -857,6 +969,7 @@
       if (pageError) throw pageError;
       const countBeforePage = STATE.products.size;
       collectStreamItems(response.items);
+      observeVisibleTotal(response.items, `continuation-${page}`);
       stablePages = STATE.products.size === countBeforePage ? stablePages + 1 : 0;
       if (!(response.nextState instanceof Uint8Array) || response.nextState.length === 0) {
         STATE.stream.nextState = null;
@@ -869,6 +982,8 @@
         productsAdded: STATE.products.size - countBeforePage,
         products: STATE.products.size,
         hasNextState: Boolean(STATE.stream.nextState?.length),
+        expectedTotal: STATE.stream.total,
+        visibleTotal: STATE.stream.visibleTotal,
       });
       renderResults();
       updateStatus(`Direct stream: ${STATE.products.size} duomenu, ${STATE.cards.length} DOM...`);
@@ -884,6 +999,10 @@
       recordDiagnostic("stream_total_mismatch", {
         products: STATE.products.size,
         expectedTotal: STATE.stream.total,
+        visibleTotal: STATE.stream.visibleTotal,
+        visibleTotalSource: STATE.stream.visibleTotal === null ? null : "streamProgress.totalCount",
+        visibleTotalConfirmingResponses: STATE.stream.visibleTotal === null ? 0 : STATE.stream.visibleTotalResponseCount,
+        sourceCountMismatch: true,
         missing: STATE.stream.total - STATE.products.size,
       });
     }
@@ -940,6 +1059,11 @@
     renderResults();
     recordDiagnostic("collection_completed", {
       products: STATE.products.size,
+      expectedTotal: STATE.stream.total,
+      visibleTotal: STATE.stream.usedFallback ? null : STATE.stream.visibleTotal,
+      visibleTotalSource: STATE.stream.usedFallback || STATE.stream.visibleTotal === null ? null : "streamProgress.totalCount",
+      visibleTotalConfirmingResponses: STATE.stream.usedFallback || STATE.stream.visibleTotal === null ? 0 : STATE.stream.visibleTotalResponseCount,
+      sourceCountMismatch: !STATE.stream.usedFallback && Boolean(STATE.stream.completenessError),
       pages: STATE.stream.pages,
       mode: STATE.stream.usedFallback ? "scroll-fallback" : "direct-stream",
       stopped: wasStopped,
@@ -967,13 +1091,23 @@
       : STATE.stream.exhausted ? "stream-exhausted"
       : targetReached ? "target-reached"
       : "stalled";
+    const mode = STATE.stream.usedFallback ? "scroll-fallback" : "direct-stream";
+    const visibleTotal = mode === "direct-stream" && STATE.stream.visibleTotal !== null ? STATE.stream.visibleTotal : undefined;
+    const sourceCountMismatch = mode === "direct-stream" && terminationReason === "stream-exhausted" && Boolean(STATE.stream.completenessError);
     return {
       products: Array.from(STATE.products.values()),
       productCount: STATE.products.size,
       expectedTotal,
+      ...(visibleTotal === undefined ? {} : { visibleTotal }),
+      visibleTotalResponseCount: visibleTotal === undefined ? 0 : STATE.stream.visibleTotalResponseCount,
+      visibleTotalStatus: STATE.stream.visibleTotalConflict ? "conflict"
+        : STATE.stream.visibleTotalInvalid ? "invalid"
+        : visibleTotal === undefined ? "unconfirmed"
+        : "confirmed",
+      sourceCountMismatch,
       pages: STATE.stream.pages,
       loading: STATE.loadingAll,
-      mode: STATE.stream.usedFallback ? "scroll-fallback" : "direct-stream",
+      mode,
       rateLimited: STATE.stream.rateLimited,
       retryAfterSeconds: STATE.stream.retryAfterSeconds,
       terminationReason,
@@ -1001,6 +1135,8 @@
       STATE.domObserver = null;
       recordDiagnostic("dom_observer_disconnected");
       STATE.collectionTarget = targetCount;
+      if (STATE.stream.collectionStarted) resetVisibleTotalTracking();
+      STATE.stream.collectionStarted = true;
       STATE.stream.completenessError = "";
       STATE.stream.directError = "";
       STATE.stream.usedFallback = false;

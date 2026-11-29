@@ -27,7 +27,8 @@ afterEach(() => vi.useRealTimers());
 describe("provider collection boundaries", () => {
   it("passes the configured 15000 limit to the browser instead of silently capping it", async () => {
     const page = pageWith(result);
-    await collectAboutYouTarget(page, url, { maxProducts: 15000 });
+    const collection = await collectAboutYouTarget(page, url, { maxProducts: 15000 });
+    expect(collection.normalizationRejected).toBe(0);
     expect(vi.mocked(page.evaluate).mock.calls.some(([fn, arg]) => String(fn).includes("api.collect(limit,") && (arg as { limit: number }).limit === 15000)).toBe(true);
   });
   it("keeps direct collection on errors and only enables fallback explicitly", async () => {
@@ -47,10 +48,37 @@ describe("provider collection boundaries", () => {
     expect(vi.mocked(page.evaluate).mock.calls.some(([fn, arg]) => String(fn).includes("api.collect(limit,") && (arg as { allowDomFallback: boolean }).allowDomFallback)).toBe(true);
   });
   it("does not accept a complete browser result after invalid products are discarded", async () => {
-    const page = pageWith({ ...result, products: [product, { ...product, productId: "456", currentPrice: -1 }], expectedTotal: 2, productCount: 2 });
+    const page = pageWith({ ...result, products: [product, { ...product, productId: "456", currentPrice: -1 }], expectedTotal: 2, productCount: 2, visibleTotal: 2, sourceCountMismatch: true, terminationReason: "stream-exhausted" });
     const collection = await collectAboutYouTarget(page, url);
     expect(collection.products).toHaveLength(1);
     expect(collection.complete).toBe(false);
+    expect(collection.visibleTotal).toBe(2);
+    expect(collection.sourceCountMismatch).toBe(true);
+    expect(collection.normalizationRejected).toBe(1);
+  });
+  it("forwards a confirmed visible total and source count mismatch from direct stream", async () => {
+    const page = pageWith({
+      ...result, expectedTotal: 958, visibleTotal: 936, visibleTotalResponseCount: 10,
+      visibleTotalStatus: "confirmed", sourceCountMismatch: true, terminationReason: "stream-exhausted", complete: false
+    });
+    const diagnostics: Array<Record<string, unknown>> = [];
+    const collection = await collectAboutYouTarget(page, url, { onDiagnostic: (event) => diagnostics.push(event) });
+    expect(collection.expectedTotal).toBe(958);
+    expect(collection.visibleTotal).toBe(936);
+    expect(collection.sourceCountMismatch).toBe(true);
+    expect(collection.normalizationRejected).toBe(0);
+    const completionEvent = diagnostics.find((event) => event.event === "direct_collection_completed");
+    expect(completionEvent).toMatchObject({
+      expectedTotal: 958, visibleTotal: 936, visibleTotalSource: "streamProgress.totalCount",
+      visibleTotalConfirmingResponses: 10, sourceCountMismatch: true
+    });
+  });
+  it("does not forward visible totals or count-mismatch flags from scroll fallback", async () => {
+    const page = pageWith({ ...result, mode: "scroll-fallback", visibleTotal: 936, sourceCountMismatch: true });
+    const collection = await collectAboutYouTarget(page, url);
+    expect(collection.visibleTotal).toBeUndefined();
+    expect(collection.sourceCountMismatch).toBeUndefined();
+    expect(collection.normalizationRejected).toBe(0);
   });
   it("does not allow production queue workers to silently use DOM scrolling", async () => {
     const page = pageWith({ ...result, mode: "scroll-fallback", error: "stream module missing" });

@@ -19,11 +19,53 @@ describe("catalog coverage before disappearance reconciliation", () => {
 
   it("accepts 99 percent only after natural direct-stream exhaustion", () => {
     expect(catalogCollectionDecision(result(99, 100, false, "stream-exhausted"), 100)).toMatchObject({
-      accepted: true, reconciliationEligible: false, quality: "coverage_accepted"
+      accepted: true, reconciliationEligible: false, quality: "coverage_accepted", completionTotal: 100
     });
     expect(catalogCollectionIssue(result(989, 1000, false, "stream-exhausted"), 1000)).not.toBeNull();
     expect(catalogCollectionIssue(result(99, 100, false, "timeout"), 100)).not.toBeNull();
     expect(catalogCollectionIssue({ ...result(99, 100, false, "stream-exhausted"), mode: "scroll-fallback" }, 100)).not.toBeNull();
+  });
+
+  it("accepts a smaller stable visible total when raw coverage is below 99 percent", () => {
+    const sample = {
+      ...result(932, 958, false, "stream-exhausted"),
+      visibleTotal: 936,
+      normalizationRejected: 0,
+      sourceCountMismatch: true,
+      error: "Product stream exhausted below expected total: 932/958"
+    };
+    expect(catalogCollectionDecision(sample, 1_000)).toMatchObject({
+      accepted: true,
+      reconciliationEligible: false,
+      quality: "visible_total_accepted",
+      completionTotal: 936,
+      issue: null
+    });
+  });
+
+  it("does not use a visible total when collection safety gates fail", () => {
+    const sample = { ...result(932, 958, false, "stream-exhausted"), visibleTotal: 936, normalizationRejected: 0 };
+    const unsafe = [
+      { ...sample, terminationReason: "timeout" as const },
+      { ...sample, terminationReason: "stalled" as const },
+      { ...sample, rateLimited: true },
+      { ...sample, mode: "scroll-fallback" as const },
+      { ...sample, normalizationRejected: 1 },
+      { ...sample, normalizationRejected: undefined },
+      { ...sample, sourceCountMismatch: false, error: "collection failed" },
+      { ...sample, expectedTotal: 15_001 }
+    ];
+    for (const candidate of unsafe) {
+      expect(catalogCollectionDecision(candidate, 15_000).accepted).toBe(false);
+    }
+  });
+
+  it("requires a smaller positive safe integer visible total and 99 percent visible coverage", () => {
+    const sample = { ...result(932, 958, false, "stream-exhausted"), normalizationRejected: 0 };
+    for (const visibleTotal of [0, -1, 957.5, Number.MAX_SAFE_INTEGER + 1, 958, 959]) {
+      expect(catalogCollectionDecision({ ...sample, visibleTotal }, 1_000).accepted).toBe(false);
+    }
+    expect(catalogCollectionDecision({ ...sample, visibleTotal: 942 }, 1_000).accepted).toBe(false);
   });
 
   it("does not accept a capped diagnostic run", () => {

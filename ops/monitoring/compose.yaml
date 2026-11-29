@@ -13,6 +13,7 @@ services:
       - "127.0.0.1:9090:9090"
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./catalog-alerts.yml:/etc/prometheus/catalog-alerts.yml:ro
       - prometheus_data:/prometheus
     depends_on:
       - node-exporter
@@ -48,6 +49,7 @@ services:
       - --collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($|/)
       - --no-collector.netdev
       - --no-collector.netstat
+      - --collector.textfile.directory=/catalog-metrics
     read_only: true
     cap_drop:
       - ALL
@@ -57,6 +59,7 @@ services:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
       - /:/host:ro,rslave
+      - /var/lib/aboutyou-monitor/metrics:/catalog-metrics:ro
     networks:
       - monitoring
 
