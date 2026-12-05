@@ -33,6 +33,11 @@ export type CatalogBatchResult = {
 
 const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+export function splitCatalogBatch<T>(items: T[]): [T[], T[]] {
+  const midpoint = Math.ceil(items.length / 2);
+  return [items.slice(0, midpoint), items.slice(midpoint)];
+}
+
 function payloadBytes(items: unknown[]): number {
   return new TextEncoder().encode(JSON.stringify(items)).byteLength;
 }
@@ -62,9 +67,9 @@ export async function saveCatalogBatchResilient<T extends CatalogBatchItem>(opti
         });
         const category = classifySyncError(error);
         if (category === "deterministic" && items.length > 1) {
-          const midpoint = Math.ceil(items.length / 2);
-          const left = await save(items.slice(0, midpoint));
-          const right = await save(items.slice(midpoint));
+          const [leftItems, rightItems] = splitCatalogBatch(items);
+          const left = await save(leftItems);
+          const right = await save(rightItems);
           return { saved: left.saved + right.saved, rejected: [...left.rejected, ...right.rejected] };
         }
         const allowedAttempts = category === "retryable" ? maxRetryAttempts : category === "unknown" ? 2 : 1;
@@ -73,9 +78,9 @@ export async function saveCatalogBatchResilient<T extends CatalogBatchItem>(opti
           continue;
         }
         if (options.splitStatementTimeouts && normalized.code === "57014" && items.length > minimumSplitSize) {
-          const midpoint = Math.ceil(items.length / 2);
-          const left = await save(items.slice(0, midpoint));
-          const right = await save(items.slice(midpoint));
+          const [leftItems, rightItems] = splitCatalogBatch(items);
+          const left = await save(leftItems);
+          const right = await save(rightItems);
           return { saved: left.saved + right.saved, rejected: [...left.rejected, ...right.rejected] };
         }
         if (category === "deterministic" && items.length === 1) {

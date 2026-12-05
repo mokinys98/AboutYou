@@ -68,20 +68,20 @@ describe("catalog coverage before disappearance reconciliation", () => {
     expect(catalogCollectionDecision({ ...sample, visibleTotal: 942 }, 1_000).accepted).toBe(false);
   });
 
-  it("accepts identical IDs from the complete native grid without permitting reconciliation", () => {
+  it("accepts verified native products without permitting reconciliation", () => {
     const sample = result(51, 56, false, "stream-exhausted");
-    const products = sample.products.map((product, index) => ({ ...product, externalId: String(index + 1) }));
-    const ids = products.map((product) => product.externalId).reverse();
-    const candidate = { ...sample, products, normalizationRejected: 0, sourceCountMismatch: true };
+    const candidate = { ...sample, normalizationRejected: 0, sourceCountMismatch: true };
+    const proof = { expectedTotal: 56, products: result(52, 56).products };
 
-    expect(catalogCollectionDecision(candidate, 1_000, ids)).toMatchObject({
-      accepted: true, quality: "native_grid_accepted", completionTotal: 51, reconciliationEligible: false
+    expect(catalogCollectionDecision(candidate, 1_000, proof)).toMatchObject({
+      accepted: true, quality: "native_grid_accepted", completionTotal: 52, reconciliationEligible: false,
+      coverage: 52 / 56
     });
-    expect(catalogCollectionDecision(candidate, 1_000, [...ids.slice(1), "different"]).accepted).toBe(false);
-    expect(catalogCollectionDecision(candidate, 1_000, ids.slice(1).concat(ids.slice(1, 2))).accepted).toBe(false);
-    expect(catalogCollectionDecision(candidate, 1_000, ids.concat(ids.slice(0, 1))).accepted).toBe(false);
-    expect(catalogCollectionDecision({ ...candidate, normalizationRejected: 1 }, 1_000, ids).accepted).toBe(false);
-    expect(catalogCollectionDecision({ ...candidate, terminationReason: "timeout" }, 1_000, ids).accepted).toBe(false);
+    expect(catalogCollectionDecision(candidate, 1_000, { ...proof, expectedTotal: 55 }).accepted).toBe(false);
+    expect(catalogCollectionDecision(candidate, 1_000, { ...proof, products: result(57, 57).products }).accepted).toBe(false);
+    expect(catalogCollectionDecision(candidate, 1_000, { ...proof, products: sample.products.slice(1) }).accepted).toBe(false);
+    expect(catalogCollectionDecision({ ...candidate, normalizationRejected: 1 }, 1_000, proof).accepted).toBe(false);
+    expect(catalogCollectionDecision({ ...candidate, terminationReason: "timeout" }, 1_000, proof).accepted).toBe(false);
   });
 
   it("does not accept a capped diagnostic run", () => {

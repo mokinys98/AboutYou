@@ -1,4 +1,4 @@
-import type { CollectionResult } from "@catalog/aboutyou-provider";
+import type { CollectionResult, NativeCatalogGridResult } from "@catalog/aboutyou-provider";
 
 export type CatalogCollectionDecision = {
   accepted: boolean;
@@ -19,7 +19,7 @@ export function isNativeGridCandidate(result: CollectionResult): boolean {
 // A near-complete result is accepted only when the direct stream explicitly
 // reached its natural end. Timeout/stall/fallback results must remain retryable.
 export function catalogCollectionDecision(
-  result: CollectionResult, limit: number, nativeGridIds?: readonly string[]
+  result: CollectionResult, limit: number, nativeGrid?: Pick<NativeCatalogGridResult, "expectedTotal" | "products">
 ): CatalogCollectionDecision {
   const coverage = result.expectedTotal && result.expectedTotal > 0
     ? result.products.length / result.expectedTotal
@@ -58,21 +58,20 @@ export function catalogCollectionDecision(
       issue: null
     };
   }
-  if (nativeGridIds && isNativeGridCandidate(result) && result.products.length > 0) {
-    const nativeIds = new Set(nativeGridIds);
-    const directIds = new Set(result.products.map((product) => product.externalId));
-    if (nativeGridIds.length === nativeIds.size && nativeIds.size === result.products.length &&
-        directIds.size === nativeIds.size &&
-        [...directIds].every((id) => nativeIds.has(id))) {
-      return {
-        accepted: true,
-        reconciliationEligible: false,
-        quality: "native_grid_accepted",
-        coverage,
-        completionTotal: nativeIds.size,
-        issue: null
-      };
-    }
+  // The provider proves exact agreement between native response rows and the
+  // rendered grid. Require the same advertised total and preserve coverage
+  // when the storefront selects different products on the second navigation.
+  if (nativeGrid && isNativeGridCandidate(result) && nativeGrid.expectedTotal === result.expectedTotal &&
+      nativeGrid.products.length > 0 && nativeGrid.products.length >= result.products.length &&
+      nativeGrid.products.length <= result.expectedTotal) {
+    return {
+      accepted: true,
+      reconciliationEligible: false,
+      quality: "native_grid_accepted",
+      coverage: nativeGrid.products.length / result.expectedTotal,
+      completionTotal: nativeGrid.products.length,
+      issue: null
+    };
   }
   return rejected(result.error || `Incomplete collection: ${result.products.length}/${result.expectedTotal}.`);
 }

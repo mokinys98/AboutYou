@@ -1179,7 +1179,14 @@
       const message = decodeGrpcWebResponse(Uint8Array.from(bytes), true);
       return service({ unary(descriptor) {
         const data = descriptor.decodeResponse(new ProtoReader(message), message.length);
-        return { hasNextState: Boolean(data.nextState?.length) };
+        const products = [];
+        collectProductTiles(data.items, (tile) => products.push(productFromTile(tile)));
+        const total = data.pagination?.total;
+        return {
+          hasNextState: Boolean(data.nextState?.length),
+          products,
+          expectedTotal: Number.isSafeInteger(total) && total > 0 ? total : null,
+        };
       } }, {});
     };
   }

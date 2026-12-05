@@ -4,16 +4,26 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import {
   AboutYouRateLimitError, NativeCatalogRateLimitError, collectAboutYouTarget, collectNativeCatalogGrid,
-  NATIVE_CATALOG_GRID_MAX_PRODUCTS, NATIVE_CATALOG_GRID_TIMEOUT_MS
+  NATIVE_CATALOG_GRID_MAX_PRODUCTS, NATIVE_CATALOG_GRID_TIMEOUT_MS, type CollectionResult, type NativeCatalogGridResult
 } from "@catalog/aboutyou-provider";
 import { normalizeCategoryPath, type Product } from "@catalog/shared";
 import { inferFallbackCategoryPath, resolveFallbackCategory } from "./category-classifier";
-import { saveCatalogBatchResilient, type CatalogBatchFailureEvent } from "./catalog-batches";
+import { saveCatalogBatchResilient, splitCatalogBatch, type CatalogBatchFailureEvent } from "./catalog-batches";
 import { formatSyncError } from "./sync-errors";
 import { catalogCollectionDecision, isNativeGridCandidate } from "./catalog-policy";
 
+type PageKeyRows = PromiseLike<{ data: { page_key: string }[] | null; error: unknown | null }>;
+
 type QueueDb = {
   rpc: (name: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: unknown | null }>;
+  from: (table: "catalog_collection_pages") => {
+    select: (columns: "page_key") => {
+      eq: (column: "task_id", value: string) => {
+        limit: (count: number) => PageKeyRows;
+        like: (column: "page_key", pattern: string) => { limit: (count: number) => PageKeyRows };
+      };
+    };
+  };
 };
 
 export const CatalogQueueEnvSchema = z.object({
@@ -27,6 +37,7 @@ export const CatalogQueueEnvSchema = z.object({
 });
 export type CatalogQueueEnv = z.infer<typeof CatalogQueueEnvSchema>;
 export const CATALOG_DB_BATCH_SIZE = 100;
+const NATIVE_PAGE_PREFIX = "native:";
 
 type ClaimedTask = {
   task_id: string; lease_token: string; cycle_id: string; sync_run_id: string;
@@ -87,8 +98,8 @@ async function collectTask(
 ): Promise<boolean> {
   let context: BrowserContext | null = null;
   let heartbeat: ReturnType<typeof setInterval> | undefined;
-  let rawExpectedTotal: number | null = null;
-  let visibleTotal: number | null = null;
+  let directCollection: CollectionResult | null = null;
+  let nativeRateLimit: NativeCatalogRateLimitError | null = null;
   try {
     logEvent("catalog_queue_task_started", { task_id: task.task_id, cycle_id: task.cycle_id, target: task.target_label, part: task.part_key, attempt: task.attempt });
     context = await browser.newContext({ locale: "lt-LT", timezoneId: "Europe/Vilnius" });
@@ -107,17 +118,83 @@ async function collectTask(
       onProgress: (progress) => logEvent("catalog_queue_progress", { task_id: task.task_id, ...progress }),
       onDiagnostic: ({ event, at, ...details }) => logEvent("aboutyou_collection_diagnostic", { task_id: task.task_id, cycle_id: task.cycle_id, collection_event: event, collection_event_at: at, ...details })
     });
-    rawExpectedTotal = result.expectedTotal;
-    visibleTotal = result.visibleTotal ?? null;
-    const products = mapProducts(result.products, task);
+    directCollection = result;
+    let decision = catalogCollectionDecision(result, env.SYNC_MAX_PRODUCTS);
+    let nativeCollection: NativeCatalogGridResult | null = null;
+    let previousPageKeys = new Map<string, string>();
+    const nativeProductLimit = Math.min(env.SYNC_MAX_PRODUCTS, NATIVE_CATALOG_GRID_MAX_PRODUCTS);
+    const needsNativeProof = !decision.accepted && isNativeGridCandidate(result)
+      && result.expectedTotal !== null && result.expectedTotal > 0 && result.expectedTotal <= nativeProductLimit;
+    if (needsNativeProof && deadline - Date.now() >= NATIVE_CATALOG_GRID_TIMEOUT_MS + 30_000) {
+      await page.close().catch(() => undefined);
+      let proof: NativeCatalogGridResult | null = null;
+      try {
+        proof = await collectNativeCatalogGrid(context, task.part_url, {
+          maxProducts: nativeProductLimit,
+          onDiagnostic: ({ event, reason }) => {
+            if (event === "native_grid_inconclusive") {
+              logEvent("catalog_queue_native_grid_inconclusive", { task_id: task.task_id, reason });
+            }
+          }
+        });
+      } catch (error) {
+        if (error instanceof NativeCatalogRateLimitError) nativeRateLimit = error;
+        else logEvent("catalog_queue_native_grid_inconclusive", { task_id: task.task_id, error: safeError(error) });
+      }
+      const directIds = new Set(result.products.map((product) => product.externalId));
+      const nativeOnlyCount = proof?.products.filter((product) => !directIds.has(product.externalId)).length ?? null;
+      let replacementDeferred = false;
+      if (proof) {
+        const nativeDecision = catalogCollectionDecision(result, env.SYNC_MAX_PRODUCTS, proof);
+        if (nativeDecision.quality === "native_grid_accepted") {
+          // Stable page boundaries preserve idempotency when the sort order in
+          // the storefront changes while the verified set stays the same.
+          const orderedProducts = [...proof.products].sort((a, b) => a.externalId.localeCompare(b.externalId, "en"));
+          const matchingPages = task.attempt > 1 ? await matchingPageKeys(db, task, orderedProducts) : previousPageKeys;
+          replacementDeferred = matchingPages === null;
+          if (matchingPages) {
+            previousPageKeys = matchingPages;
+            nativeCollection = { ...proof, products: orderedProducts };
+            decision = nativeDecision;
+          } else {
+            decision = { ...decision, issue: "Previously saved pages do not match the verified storefront products." };
+          }
+        }
+      }
+      logEvent("catalog_queue_native_grid_checked", {
+        task_id: task.task_id, native_product_count: proof?.products.length ?? null,
+        native_response_count: proof?.nativeResponseCount ?? null,
+        native_expected_total: proof?.expectedTotal ?? null,
+        native_only_count: nativeOnlyCount, replacement_deferred: replacementDeferred, accepted: nativeCollection !== null
+      });
+    }
+
+    // A native attempt can commit pages before a later database write fails.
+    // A retry must prove that dataset before appending any other pages.
+    const nativePagesAlreadyWritten = task.attempt > 1 && !needsNativeProof && await hasNativePages(db, task);
+    if (nativePagesAlreadyWritten) {
+      decision = {
+        accepted: false, reconciliationEligible: false, quality: "rejected",
+        coverage: decision.coverage, completionTotal: null,
+        issue: "A previous attempt saved native storefront pages. Wait for a new cycle or retry with matching storefront proof."
+      };
+    }
+    const skipWrites = needsNativeProof || nativePagesAlreadyWritten;
+    const products = mapProducts(nativeCollection?.products ?? (skipWrites ? [] : result.products), task);
+    const pages = nativeCollection?.nativeResponseCount ?? result.pages;
+    const plannedBatches = chunks(products, CATALOG_DB_BATCH_SIZE).flatMap((batch, index) => {
+      const batches = previousPageKeys.size ? restoreNativeBatch(batch, previousPageKeys).batches : [batch];
+      return batches.map((items) => ({ index, items }));
+    });
     let saved = 0;
-    for (const [index, batch] of chunks(products, CATALOG_DB_BATCH_SIZE).entries()) {
+    for (const { index, items: batch } of plannedBatches) {
       const batchResult = await saveCatalogBatchResilient({
         items: batch,
         save: async (items) => {
+          const key = pageKey(items);
           const { data, error } = await db.rpc("record_catalog_collection_page", {
             p_task_id: task.task_id, p_lease_token: task.lease_token, p_page_number: index + 1,
-            p_page_key: pageKey(items), p_products: items
+            p_page_key: nativeCollection ? previousPageKeys.get(key) ?? NATIVE_PAGE_PREFIX + key : key, p_products: items
           });
           if (error) throw error;
           const savedCount = Number(data ?? 0);
@@ -137,64 +214,93 @@ async function collectTask(
       }
       saved += batchResult.saved;
     }
-    const collection = { ...result, products };
-    let decision = catalogCollectionDecision(collection, env.SYNC_MAX_PRODUCTS);
-    const nativeProductLimit = Math.min(env.SYNC_MAX_PRODUCTS, NATIVE_CATALOG_GRID_MAX_PRODUCTS);
-    if (!decision.accepted && isNativeGridCandidate(collection)
-      && rawExpectedTotal !== null && rawExpectedTotal > 0 && rawExpectedTotal <= nativeProductLimit
-      && deadline - Date.now() >= NATIVE_CATALOG_GRID_TIMEOUT_MS + 30_000) {
-      await page.close().catch(() => undefined);
-      const proof = await collectNativeCatalogGrid(context, task.part_url, {
-        maxProducts: nativeProductLimit,
-        onDiagnostic: ({ event, reason }) => {
-          if (event === "native_grid_inconclusive") {
-            logEvent("catalog_queue_native_grid_inconclusive", { task_id: task.task_id, reason });
-          }
-        }
-      });
-      if (proof) decision = catalogCollectionDecision(collection, env.SYNC_MAX_PRODUCTS, proof.ids);
-      logEvent("catalog_queue_native_grid_checked", {
-        task_id: task.task_id, native_product_count: proof?.ids.length ?? null,
-        native_response_count: proof?.nativeResponseCount ?? null,
-        matched: decision.quality === "native_grid_accepted"
-      });
-    }
     // A product can change prices between the collection of two filtered parts.
     const reconciliationEligible = decision.reconciliationEligible && !new URL(task.part_url).searchParams.has("prices");
+    const rateLimited = nativeRateLimit !== null || result.rateLimited === true;
+    const issue = nativeRateLimit?.message ?? decision.issue;
     const status = await finishTask(db, task, {
       complete: decision.accepted, expectedTotal: result.expectedTotal,
-      collectedCount: products.length, pagesCount: result.pages, error: decision.issue,
-      rateLimited: result.rateLimited, retryAfterSeconds: result.retryAfterSeconds,
+      collectedCount: products.length, pagesCount: pages, error: issue,
+      rateLimited, retryAfterSeconds: nativeRateLimit?.retryAfterSeconds ?? result.retryAfterSeconds,
       completionTotal: decision.completionTotal, reconciliationEligible
     });
     logEvent("catalog_queue_task_finished", {
       task_id: task.task_id, cycle_id: task.cycle_id, status, saved, collected: products.length,
+      direct_collected: result.products.length,
       expected_total: result.expectedTotal,
       visible_total: result.visibleTotal ?? null, completion_total: decision.completionTotal,
-      pages: result.pages, mode: result.mode,
+      pages, mode: nativeCollection ? "native-storefront" : result.mode,
       termination_reason: result.terminationReason, completion_quality: decision.quality,
-      reconciliation_eligible: reconciliationEligible, coverage: decision.coverage, issue: decision.issue
+      reconciliation_eligible: reconciliationEligible, coverage: decision.coverage, issue
     });
-    return result.rateLimited ?? false;
+    return rateLimited;
   } catch (error) {
-    const rateLimited = error instanceof AboutYouRateLimitError || error instanceof NativeCatalogRateLimitError;
+    const rateLimited = nativeRateLimit !== null || directCollection?.rateLimited === true || error instanceof AboutYouRateLimitError;
     const message = safeError(error);
     const status = await finishTask(db, task, {
-      error: message, rateLimited, expectedTotal: rawExpectedTotal,
-      retryAfterSeconds: error instanceof NativeCatalogRateLimitError ? error.retryAfterSeconds : null
+      error: message, rateLimited, expectedTotal: directCollection?.expectedTotal,
+      retryAfterSeconds: nativeRateLimit?.retryAfterSeconds ?? directCollection?.retryAfterSeconds
     }).catch((finishError) => {
       logEvent("catalog_queue_finish_failed", { task_id: task.task_id, error: safeError(finishError) });
       return "finish_failed";
     });
     logEvent("catalog_queue_task_failed", {
       task_id: task.task_id, cycle_id: task.cycle_id, status, rate_limited: rateLimited,
-      expected_total: rawExpectedTotal, visible_total: visibleTotal, completion_total: null, error: message
+      expected_total: directCollection?.expectedTotal ?? null, visible_total: directCollection?.visibleTotal ?? null,
+      completion_total: null, error: message
     });
     return rateLimited;
   } finally {
     if (heartbeat) clearInterval(heartbeat);
     await context?.close().catch(() => undefined);
   }
+}
+
+async function matchingPageKeys(db: QueueDb, task: ClaimedTask, products: Product[]): Promise<Map<string, string> | null> {
+  const unvisited = chunks(products, CATALOG_DB_BATCH_SIZE);
+  const expectedPages = new Set<string>();
+  while (unvisited.length > 0) {
+    const batch = unvisited.pop()!;
+    expectedPages.add(pageKey(batch));
+    if (batch.length > 1) unvisited.push(...splitCatalogBatch(batch));
+  }
+  // Keep the result bounded and reject a truncated answer. The recursive keys
+  // include the smaller pages created by the batch saver after a DB timeout.
+  const limit = Math.min(expectedPages.size + 1, 1_000);
+  const { data, error } = await taskPages(db, task).limit(limit);
+  if (error) throw error;
+  if (!data || data.length >= limit) return null;
+  const recordedKeys = new Map<string, string>();
+  for (const { page_key: storedKey } of data) {
+    const key = storedKey.startsWith(NATIVE_PAGE_PREFIX) ? storedKey.slice(NATIVE_PAGE_PREFIX.length) : storedKey;
+    if (!expectedPages.has(key) || recordedKeys.has(key)) return null;
+    recordedKeys.set(key, storedKey);
+  }
+  return recordedKeys;
+}
+
+function restoreNativeBatch(
+  batch: Product[], recordedKeys: ReadonlyMap<string, string>
+): { hasRecordedPage: boolean; batches: Product[][] } {
+  if (recordedKeys.has(pageKey(batch))) return { hasRecordedPage: true, batches: [batch] };
+  if (batch.length === 1) return { hasRecordedPage: false, batches: [batch] };
+
+  const [leftItems, rightItems] = splitCatalogBatch(batch);
+  const left = restoreNativeBatch(leftItems, recordedKeys);
+  const right = restoreNativeBatch(rightItems, recordedKeys);
+  return left.hasRecordedPage || right.hasRecordedPage
+    ? { hasRecordedPage: true, batches: [...left.batches, ...right.batches] }
+    : { hasRecordedPage: false, batches: [batch] };
+}
+
+async function hasNativePages(db: QueueDb, task: ClaimedTask): Promise<boolean> {
+  const { data, error } = await taskPages(db, task).like("page_key", NATIVE_PAGE_PREFIX + "%").limit(1);
+  if (error) throw error;
+  return Boolean(data?.length);
+}
+
+function taskPages(db: QueueDb, task: ClaimedTask) {
+  return db.from("catalog_collection_pages").select("page_key").eq("task_id", task.task_id);
 }
 
 async function refreshCatalogItemsReadModel(db: QueueDb): Promise<void> {

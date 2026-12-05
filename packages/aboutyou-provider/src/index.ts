@@ -1,7 +1,9 @@
 import type { APIResponse, Page, Response } from "playwright";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-import { PRODUCT_DETAIL_PARSER_VERSION, ProductSchema, cents, isAllowedAboutYouUrl, normalizeColor, normalizeColorShade, type Product } from "@catalog/shared";
+import { PRODUCT_DETAIL_PARSER_VERSION, cents, isAllowedAboutYouUrl, normalizeColor, normalizeColorShade, type Product } from "@catalog/shared";
+import { normalizeRawProduct, productTypeFromName, rawProductFromBrowser, type BrowserCatalogProduct, type RawProduct } from "./product-normalization";
+export { normalizeRawProduct } from "./product-normalization";
 export { PRODUCT_DETAIL_PARSER_VERSION } from "@catalog/shared";
 export { fetchProductDetail, type ProductDetailNetworkEvent } from "./product-detail-page";
 export { collectNativeCatalogGrid, NativeCatalogRateLimitError, NATIVE_CATALOG_GRID_MAX_PRODUCTS, NATIVE_CATALOG_GRID_TIMEOUT_MS, type NativeCatalogGridDiagnosticEvent, type NativeCatalogGridOptions, type NativeCatalogGridResult, type NativeProductStreamMethod } from "./native-catalog-grid";
@@ -149,27 +151,6 @@ export interface ProductDetailExtraction {
   schemaError: string | null;
 }
 
-type RawProduct = {
-  externalId: string;
-  name: string;
-  brand: string;
-  productUrl: string;
-  imageUrls: string[];
-  colorOriginal: string | null;
-  categories: string[];
-  sizes?: string[];
-  otherSizes?: string[];
-  materials?: string[];
-  patterns?: string[];
-  features?: string[];
-  styles?: string[];
-  productTypes?: string[];
-  isPremium?: boolean;
-  currentPrice: number | null;
-  originalPrice: number | null;
-  sourceLpl30: number | null;
-};
-
 export function decodeGrpcWebFrames(bytes: Uint8Array): Uint8Array {
   if (bytes.length < 5) return bytes;
   const chunks: Uint8Array[] = [];
@@ -187,16 +168,6 @@ export function decodeGrpcWebFrames(bytes: Uint8Array): Uint8Array {
   let position = 0;
   for (const chunk of chunks) { output.set(chunk, position); position += chunk.length; }
   return output;
-}
-
-export function normalizeRawProduct(raw: RawProduct): Product | null {
-  const parsed = ProductSchema.safeParse({
-    ...raw,
-    colorFamily: normalizeColor(raw.colorOriginal),
-    colorShade: normalizeColorShade(raw.colorOriginal),
-    currency: "EUR"
-  });
-  return parsed.success ? parsed.data : null;
 }
 
 export function extractColorFromProductHtml(html: string): string | null {
@@ -1081,25 +1052,7 @@ export async function collectAboutYouTarget(
 }
 
 type BrowserCollection = {
-  products: Array<{
-    productId?: string | number;
-    name?: string;
-    brand?: string;
-    url?: string;
-    imageUrls?: string[];
-    colorOriginal?: string | null;
-    categories?: string[];
-    sizes?: string[];
-    otherSizes?: string[];
-    materials?: string[];
-    patterns?: string[];
-    features?: string[];
-    styles?: string[];
-    productTypes?: string[];
-    currentPrice?: number | null;
-    originalPrice?: number | null;
-    lplPrice?: number | null;
-  }>;
+  products: BrowserCatalogProduct[];
   productCount: number;
   expectedTotal: number | null;
   visibleTotal?: number;
@@ -1229,28 +1182,7 @@ async function collectFromDirectStream(
     throw new Error(result.error || "Tiesioginis produkto srautas nepavyko; produkciniame eilės režime scroll fallback išjungtas.");
   }
 
-  const raw = result.products.map((item): RawProduct | null => {
-    if (!item.productId || !item.url || item.currentPrice === null || item.currentPrice === undefined) return null;
-    return {
-      externalId: String(item.productId),
-      name: item.name || `Produktas ${item.productId}`,
-      brand: item.brand || "",
-      productUrl: item.url,
-      imageUrls: item.imageUrls ?? [],
-      colorOriginal: item.colorOriginal ?? null,
-      categories: item.categories ?? [],
-      sizes: item.sizes ?? [],
-      otherSizes: item.otherSizes ?? [],
-      materials: item.materials ?? [],
-      patterns: item.patterns ?? [],
-      features: item.features ?? [],
-      styles: item.styles ?? [],
-      productTypes: item.productTypes?.length ? item.productTypes : productTypeFromName(item.name ?? ""),
-      currentPrice: item.currentPrice,
-      originalPrice: item.originalPrice ?? null,
-      sourceLpl30: item.lplPrice ?? null
-    };
-  }).filter((item): item is RawProduct => item !== null);
+  const raw = result.products.map(rawProductFromBrowser).filter((item): item is RawProduct => item !== null);
   const normalizedProducts = raw.map(normalizeRawProduct).filter((item): item is Product => item !== null);
   const products = normalizedProducts.slice(0, maxProducts);
   const normalizationRejected = result.products.length - normalizedProducts.length;
@@ -1397,11 +1329,6 @@ function findStrings(value: unknown, keys: string[]): string[] {
   };
   visit(value);
   return Array.from(values).slice(0, 30);
-}
-
-function productTypeFromName(name: string): string[] {
-  const value = name.replace(/\s+[„“'\"].*$/, "").trim();
-  return value && value.length <= 80 ? [value] : [];
 }
 
 function findImageUrls(value: unknown): string[] {

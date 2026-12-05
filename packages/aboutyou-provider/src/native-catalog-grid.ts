@@ -1,6 +1,7 @@
 import type { BrowserContext, Page, Request, Response } from "playwright";
 import { readFileSync } from "node:fs";
-import { isAllowedAboutYouUrl } from "@catalog/shared";
+import { isAllowedAboutYouUrl, type Product } from "@catalog/shared";
+import { normalizeBrowserProduct, type BrowserCatalogProduct } from "./product-normalization";
 
 export const NATIVE_CATALOG_GRID_MAX_PRODUCTS = 800;
 export const NATIVE_CATALOG_GRID_TIMEOUT_MS = 30_000;
@@ -18,6 +19,10 @@ export type NativeProductStreamMethod = typeof STREAM_METHODS[number];
 export interface NativeCatalogGridResult {
   /** IDs read from the first visible desktop enhanced-grid group, in DOM order. */
   ids: string[];
+  /** Fully normalized products from the same native response chain. */
+  products: Product[];
+  /** Source total advertised in the first native response, when valid. */
+  expectedTotal: number | null;
   /** Canonical requested pathname and query, used to bind the proof to one listing. */
   canonicalPathAndQuery: string;
   /** Number of successful native stream responses in the contiguous chain. */
@@ -203,6 +208,38 @@ function responseChainIsContiguous(
   return true;
 }
 
+export function mergeRepeatedProduct(
+  previous: BrowserCatalogProduct,
+  incoming: BrowserCatalogProduct,
+): BrowserCatalogProduct | null {
+  if (typeof previous.currentPrice === "number" && Number.isFinite(previous.currentPrice) &&
+      typeof incoming.currentPrice === "number" && Number.isFinite(incoming.currentPrice) &&
+      previous.currentPrice !== incoming.currentPrice) return null;
+  if (previous.url && incoming.url && canonicalProductUrl(previous.url) !== canonicalProductUrl(incoming.url)) return null;
+
+  const nonemptyFields = Object.fromEntries(
+    Object.entries(incoming).filter(([, value]) =>
+      value !== null && value !== undefined && value !== "" && (!Array.isArray(value) || value.length > 0)
+    )
+  );
+  const merged = { ...previous, ...nonemptyFields };
+  if ((previous.imageUrls?.length ?? 0) > 0 || (incoming.imageUrls?.length ?? 0) > 0) {
+    merged.imageUrls = Array.from(new Set([...(previous.imageUrls ?? []), ...(incoming.imageUrls ?? [])])).slice(0, 6);
+  }
+  return merged;
+}
+
+function canonicalProductUrl(value: string): string {
+  try {
+    const url = new URL(value);
+    url.hash = "";
+    url.searchParams.sort();
+    return url.href;
+  } catch {
+    return value;
+  }
+}
+
 /**
  * Scrolls a real ABOUT YOU category page and corroborates the rendered grid
  * against the successful native stream response chain. It never issues a
@@ -240,6 +277,8 @@ export async function collectNativeCatalogGrid(
   const page = await context.newPage();
   const requests: NativeRequestRecord[] = [];
   const responses: ObservedNativeResponse[] = [];
+  const nativeProducts = new Map<string, BrowserCatalogProduct>();
+  let expectedTotal: number | null = null;
   const pendingRequestOrdinals = new Set<number>();
   const failedRequestOrdinals = new Set<number>();
   const requestOrdinals = new WeakMap<Request, number>();
@@ -308,7 +347,7 @@ export async function collectNativeCatalogGrid(
       return;
     }
 
-    let hasNextState: boolean | null = null;
+    let decodedResponse: { hasNextState: boolean; products: BrowserCatalogProduct[]; expectedTotal: number | null } | null = null;
     const bytes = Array.from(body);
     body.fill(0);
     for (const moduleUrl of Array.from(moduleCandidates).reverse()) {
@@ -319,25 +358,50 @@ export async function collectNativeCatalogGrid(
               method: "GetProductStreamV2" | "GetProductStreamPageV2";
               bytes: number[];
               moduleUrl: string;
-            }) => Promise<{ hasNextState: boolean }>;
+            }) => Promise<{ hasNextState: boolean; products: BrowserCatalogProduct[]; expectedTotal: number | null }>;
           };
           const handler = target.__ABOUTYOU_CATALOG_NATIVE_RESPONSE__;
           if (typeof handler !== "function") throw new Error("native_response_observer_missing");
           return await handler({ method: responseMethod, bytes: responseBytes, moduleUrl: candidateUrl });
         }, { method, responseBytes: bytes, candidateUrl: moduleUrl });
-        if (typeof result?.hasNextState === "boolean") {
-          hasNextState = result.hasNextState;
+        if (typeof result?.hasNextState === "boolean" && Array.isArray(result.products) &&
+            (result.expectedTotal === null || Number.isSafeInteger(result.expectedTotal))) {
+          decodedResponse = result;
           break;
         }
       } catch { /* another captured service bundle may own the decoder */ }
     }
     bytes.fill(0);
-    if (hasNextState === null) {
+    if (decodedResponse === null) {
       invalidateObservation("native_response_decode_failed");
       return;
     }
-    responses.push({ requestOrdinal: ordinal, method, hasNextState });
-    report("native_stream_response_decoded", { method, ordinal, hasNextState, nativeResponseCount: responses.length });
+    if (ordinal === 1) expectedTotal = decodedResponse.expectedTotal;
+    for (const product of decodedResponse.products) {
+      if (!product.productId) {
+        invalidateObservation("native_product_id_missing");
+        return;
+      }
+      const id = String(product.productId);
+      const previous = nativeProducts.get(id);
+      const merged = previous ? mergeRepeatedProduct(previous, product) : product;
+      if (!merged) {
+        invalidateObservation("native_product_duplicate_conflict");
+        return;
+      }
+      nativeProducts.set(id, merged);
+    }
+    if (nativeProducts.size > maxProducts) {
+      invalidateObservation("native_product_cap_reached");
+      return;
+    }
+    responses.push({
+      requestOrdinal: ordinal, method, hasNextState: decodedResponse.hasNextState
+    });
+    report("native_stream_response_decoded", {
+      method, ordinal, hasNextState: decodedResponse.hasNextState,
+      productCount: decodedResponse.products.length, nativeResponseCount: responses.length
+    });
   };
 
   const onRequest = (request: Request): void => observeNativeRequest(request);
@@ -440,7 +504,7 @@ export async function collectNativeCatalogGrid(
       if (snapshot.validLinkCount !== snapshot.linkCount) return noProof("visible_grid_contains_unparseable_product_links", {
         linkCount: snapshot.linkCount, validLinkCount: snapshot.validLinkCount
       });
-      if (snapshot.ids.length >= maxProducts) return noProof("product_cap_reached", { productCount: snapshot.ids.length, maxProducts });
+      if (snapshot.ids.length > maxProducts) return noProof("product_cap_reached", { productCount: snapshot.ids.length, maxProducts });
 
       if (isStableGrid(previousSnapshot, snapshot) && pendingRequestOrdinals.size === 0 && responseWorkPending === 0) stableSamples += 1;
       else stableSamples = 0;
@@ -480,7 +544,7 @@ export async function collectNativeCatalogGrid(
     if (await pageHasChallenge(page)) return noProof("challenge_detected_before_completion");
     const finalCheck = await readGridSnapshot(page);
     if (!finalCheck) return noProof("final_grid_missing");
-    if (finalCheck.ids.length >= maxProducts) return noProof("product_cap_reached", { productCount: finalCheck.ids.length, maxProducts });
+    if (finalCheck.ids.length > maxProducts) return noProof("product_cap_reached", { productCount: finalCheck.ids.length, maxProducts });
     if (!isStableGrid(finalSnapshot, finalCheck)) return noProof("grid_changed_during_final_check");
     if (!responseChainIsContiguous(requests, responses, failedRequestOrdinals)) return noProof("native_response_chain_incomplete", {
       requestCount: requests.length, responseCount: responses.length,
@@ -491,9 +555,25 @@ export async function collectNativeCatalogGrid(
     if (finalCheck.linkCount !== finalCheck.validLinkCount || !finalCheck.visible) return noProof("final_grid_invalid", {
       linkCount: finalCheck.linkCount, validLinkCount: finalCheck.validLinkCount, visible: finalCheck.visible
     });
+    const nativeIds = new Set(nativeProducts.keys());
+    const gridIds = new Set(finalCheck.ids);
+    if (nativeIds.size !== gridIds.size || [...nativeIds].some((id) => !gridIds.has(id))) {
+      return noProof("native_products_do_not_match_stable_grid", {
+        nativeProductCount: nativeIds.size, gridProductCount: gridIds.size
+      });
+    }
+    const products = [...nativeProducts.values()].map(normalizeBrowserProduct)
+      .filter((product): product is Product => product !== null);
+    if (products.length !== nativeIds.size) {
+      return noProof("native_product_normalization_incomplete", {
+        nativeProductCount: nativeIds.size, normalizedProductCount: products.length
+      });
+    }
 
     const result = {
       ids: finalCheck.ids,
+      products,
+      expectedTotal,
       canonicalPathAndQuery: expectedPathAndQuery,
       nativeResponseCount: responses.length,
       terminalMethod: responses[responses.length - 1]!.method,
