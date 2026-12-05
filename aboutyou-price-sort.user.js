@@ -22,6 +22,7 @@
   console.warn("[ABOUT YOU price sorter] userscript loaded", location.href);
   window.__ABOUTYOU_PRICE_SORTER_LOADED__ = true;
   const AUTOMATION_MODE = window.__ABOUTYOU_CATALOG_AUTOMATION__ === true;
+  const NATIVE_OBSERVER = AUTOMATION_MODE && window.__ABOUTYOU_CATALOG_NATIVE_OBSERVER__ === true;
 
   const PRODUCT_PATH_RE = /\/p\/[^?#]+-(\d+)(?:[?#]|$)/;
   const TADARIDA_HOST_RE = /:\/\/tadarida-web\.aboutyou\.com\b/;
@@ -351,6 +352,7 @@
             const data = descriptor.decodeResponse(new ProtoReader(message), message.length);
             if (STATE.stream.networkInitialized || STATE.stream.pages > 0) return data;
             STATE.products.clear();
+            STATE.stream.nextState = null;
             // The SSR initial state is a copy of this response, so only the
             // decoded network response contributes to distinct-response proof.
             observeVisibleTotal(data.items, "initial-network");
@@ -381,7 +383,7 @@
     };
   }
 
-  installFetchObserver();
+  if (!NATIVE_OBSERVER) installFetchObserver();
 
   function upsertProduct(product) {
     if (!product || !product.productId) return;
@@ -497,7 +499,7 @@
 
   function parseInitialState() {
     ensurePageContext();
-    if (STATE.pageKey !== STATE.initialPageKey) return;
+    if (STATE.pageKey !== STATE.initialPageKey || STATE.stream.networkInitialized || STATE.stream.pages > 0) return;
 
     for (const script of document.querySelectorAll('script[data-tadarida-initial-state="true"]')) {
       let entries;
@@ -900,9 +902,14 @@
 
   async function loadProductsFast(targetCount) {
     parseInitialState();
-    // Wait for the shop's initial stream on pages with no SSR catalog payload.
+    // A total embedded in the page is not evidence that the first batch arrived.
     const initialDeadline = Date.now() + 15_000;
-    while (!STATE.stream.nextState && STATE.stream.total === null && !STATE.stream.networkInitialized && !STATE.stopLoading && !STATE.stream.rateLimited && Date.now() < initialDeadline) {
+    const reachedInitialTarget = () => {
+      const total = Number.isFinite(STATE.stream.total) ? Math.min(targetCount, STATE.stream.total) : targetCount;
+      return STATE.products.size > 0 && STATE.products.size >= total;
+    };
+    while (!STATE.stream.nextState?.length && !STATE.stream.networkInitialized && !reachedInitialTarget() &&
+        !STATE.stopLoading && !STATE.stream.rateLimited && Date.now() < initialDeadline) {
       await sleep(100);
     }
     if (STATE.stream.rateLimited) {
@@ -916,9 +923,13 @@
       expectedTotal: STATE.stream.total,
       nextStateBytes: STATE.stream.nextState?.length || 0,
     });
-    const initialTarget = Number.isFinite(STATE.stream.total) ? Math.min(targetCount, STATE.stream.total) : targetCount;
-    if (STATE.products.size > 0 && STATE.products.size >= initialTarget) return true;
+    if (reachedInitialTarget()) return true;
     if (!(STATE.stream.nextState instanceof Uint8Array) || STATE.stream.nextState.length === 0) {
+      if (STATE.stream.networkInitialized && STATE.products.size > 0) {
+        STATE.stream.exhausted = true;
+        recordStreamTotalMismatch();
+        return true;
+      }
       throw new Error("Product stream nextState nerastas initial-state duomenyse.");
     }
 
@@ -994,6 +1005,11 @@
       await sleep(60);
     }
 
+    recordStreamTotalMismatch();
+    return STATE.products.size > initialCount;
+  }
+
+  function recordStreamTotalMismatch() {
     if (STATE.stream.exhausted && Number.isFinite(STATE.stream.total) && STATE.products.size < STATE.stream.total) {
       STATE.stream.completenessError = `Product stream exhausted below expected total: ${STATE.products.size}/${STATE.stream.total}`;
       recordDiagnostic("stream_total_mismatch", {
@@ -1006,7 +1022,6 @@
         missing: STATE.stream.total - STATE.products.size,
       });
     }
-    return STATE.products.size > initialCount;
   }
 
   async function loadProducts(targetCount, allowScrollFallback = !AUTOMATION_MODE) {
@@ -1147,6 +1162,27 @@
       return collectionSnapshot();
     },
   };
+
+  if (NATIVE_OBSERVER) {
+    // Decode responses initiated by the storefront. This observer never makes a
+    // product-stream request or collects the request headers or cursor bytes.
+    window.__ABOUTYOU_CATALOG_NATIVE_RESPONSE__ = async ({ method, bytes, moduleUrl }) => {
+      if (method !== PRODUCT_STREAM_INITIAL_METHOD && method !== PRODUCT_STREAM_PAGE_METHOD) {
+        throw new Error("Unknown catalog stream method");
+      }
+      if (!/^https:\/\/assets\.aboutstatic\.com\/assets\/service\.grpc(?:\.lazy)?-[^/?]+\.js(?:\?.*)?$/.test(moduleUrl)) {
+        throw new Error("Unrecognized storefront decoder module");
+      }
+      const module = await import(moduleUrl);
+      const service = module[`CategoryStreamService_${method}`];
+      if (typeof service !== "function") throw new Error("Storefront decoder export missing");
+      const message = decodeGrpcWebResponse(Uint8Array.from(bytes), true);
+      return service({ unary(descriptor) {
+        const data = descriptor.decodeResponse(new ProtoReader(message), message.length);
+        return { hasNextState: Boolean(data.nextState?.length) };
+      } }, {});
+    };
+  }
 
   async function fetchNextProductStreamPage() {
     const service = await loadCategoryStreamService();
@@ -1451,9 +1487,10 @@
     return frame;
   }
 
-  function decodeGrpcWebResponse(bytes) {
-    if (bytes.length < 5) return bytes;
+  function decodeGrpcWebResponse(bytes, requireSuccessTrailer = false) {
+    if (bytes.length < 5 && !requireSuccessTrailer) return bytes;
     let offset = 0;
+    let successfulTrailer = false;
     const chunks = [];
     while (offset + 5 <= bytes.length) {
       const flags = bytes[offset];
@@ -1463,11 +1500,22 @@
         bytes[offset + 3] * 256 +
         bytes[offset + 4];
       offset += 5;
-      if (length < 0 || offset + length > bytes.length) break;
+      if (length < 0 || offset + length > bytes.length) {
+        if (requireSuccessTrailer) throw new Error("Incomplete storefront response");
+        break;
+      }
       if ((flags & 128) === 0) {
+        if (requireSuccessTrailer && flags !== 0) throw new Error("Unsupported storefront response encoding");
         chunks.push(bytes.slice(offset, offset + length));
+      } else if (requireSuccessTrailer) {
+        if (flags !== 128 || offset + length !== bytes.length) throw new Error("Invalid storefront response trailer");
+        const trailer = new TextDecoder().decode(bytes.subarray(offset, offset + length));
+        successfulTrailer = /(?:^|\r?\n)grpc-status:\s*0[ \t]*(?:\r?\n|$)/i.test(trailer);
       }
       offset += length;
+    }
+    if (requireSuccessTrailer && (!successfulTrailer || chunks.length !== 1 || offset !== bytes.length || chunks[0].length === 0)) {
+      throw new Error("Storefront stream response did not confirm success");
     }
     if (chunks.length === 0) return new Uint8Array();
     if (chunks.length === 1) return chunks[0];
@@ -1851,6 +1899,7 @@
   }
 
   function init() {
+    if (NATIVE_OBSERVER) return;
     if (!AUTOMATION_MODE) {
       installStyles();
       installPanel();

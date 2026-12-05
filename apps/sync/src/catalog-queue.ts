@@ -2,12 +2,15 @@ import { chromium, type BrowserContext, type Page } from "playwright";
 import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { AboutYouRateLimitError, collectAboutYouTarget } from "@catalog/aboutyou-provider";
+import {
+  AboutYouRateLimitError, NativeCatalogRateLimitError, collectAboutYouTarget, collectNativeCatalogGrid,
+  NATIVE_CATALOG_GRID_MAX_PRODUCTS, NATIVE_CATALOG_GRID_TIMEOUT_MS
+} from "@catalog/aboutyou-provider";
 import { normalizeCategoryPath, type Product } from "@catalog/shared";
 import { inferFallbackCategoryPath, resolveFallbackCategory } from "./category-classifier";
 import { saveCatalogBatchResilient, type CatalogBatchFailureEvent } from "./catalog-batches";
 import { formatSyncError } from "./sync-errors";
-import { catalogCollectionDecision } from "./catalog-policy";
+import { catalogCollectionDecision, isNativeGridCandidate } from "./catalog-policy";
 
 type QueueDb = {
   rpc: (name: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: unknown | null }>;
@@ -41,11 +44,13 @@ export async function runCatalogQueue(env: CatalogQueueEnv): Promise<void> {
   const deadline = startedAt + env.SYNC_WORK_BUDGET_MS;
   let browser: Awaited<ReturnType<typeof chromium.launch>> | null = null;
   let wroteProducts = false;
+  let refreshNeeded = false;
   let claimedCount = 0;
   logEvent("catalog_queue_worker_started", { work_budget_ms: env.SYNC_WORK_BUDGET_MS, product_limit: env.SYNC_MAX_PRODUCTS });
   try {
     browser = await chromium.launch({ headless: env.SYNC_HEADLESS });
     while (Date.now() < deadline) {
+      if (deadline - Date.now() < 60_000) break;
       const { data, error } = await db.rpc("claim_catalog_collection_task", { p_target_label: env.SYNC_TARGET_LABEL });
       if (error) throw error;
       const task = Array.isArray(data) ? data[0] as ClaimedTask | undefined : undefined;
@@ -59,17 +64,17 @@ export async function runCatalogQueue(env: CatalogQueueEnv): Promise<void> {
         await finishTask(db, task, { error: "Darbo biudžetas baigėsi prieš pradedant rinkimą." });
         break;
       }
-      const outcome = await collectTask(db, browser, task, env, Math.min(env.SYNC_COLLECTION_TIMEOUT_MS, remainingMs - 30_000));
-      wroteProducts ||= outcome.wroteProducts;
-      if (outcome.rateLimited) break;
-    }
-    if (wroteProducts) {
-      await db.rpc("cleanup_price_history");
-      const { data: version, error } = await db.rpc("request_catalog_items_read_refresh");
-      if (error) logEvent("catalog_read_model_refresh_request_failed", { error: safeError(error) });
-      else logEvent("catalog_read_model_refresh_requested", { requested_version: version });
+      const rateLimited = await collectTask(
+        db, browser, task, env, Math.min(env.SYNC_COLLECTION_TIMEOUT_MS, remainingMs - 30_000), deadline,
+        (savedCount) => {
+          wroteProducts ||= savedCount > 0;
+          refreshNeeded = true;
+        }
+      );
+      if (rateLimited) break;
     }
   } finally {
+    if (refreshNeeded) await refreshCatalogItemsReadModel(db);
     await browser?.close();
     logEvent("catalog_queue_worker_finished", { claimed_tasks: claimedCount, wrote_products: wroteProducts, duration_ms: Date.now() - startedAt });
   }
@@ -77,8 +82,9 @@ export async function runCatalogQueue(env: CatalogQueueEnv): Promise<void> {
 
 async function collectTask(
   db: QueueDb, browser: Awaited<ReturnType<typeof chromium.launch>>,
-  task: ClaimedTask, env: CatalogQueueEnv, timeoutMs: number
-): Promise<{ wroteProducts: boolean; rateLimited: boolean }> {
+  task: ClaimedTask, env: CatalogQueueEnv, timeoutMs: number, deadline: number,
+  onProductsPersisted: (count: number) => void
+): Promise<boolean> {
   let context: BrowserContext | null = null;
   let heartbeat: ReturnType<typeof setInterval> | undefined;
   let rawExpectedTotal: number | null = null;
@@ -114,7 +120,10 @@ async function collectTask(
             p_page_key: pageKey(items), p_products: items
           });
           if (error) throw error;
-          return Number(data ?? 0);
+          const savedCount = Number(data ?? 0);
+          // A zero return can confirm a commit whose earlier response was lost.
+          onProductsPersisted(savedCount);
+          return savedCount;
         },
         maxRetryAttempts: 1,
         splitStatementTimeouts: true,
@@ -128,12 +137,35 @@ async function collectTask(
       }
       saved += batchResult.saved;
     }
-    const decision = catalogCollectionDecision({ ...result, products }, env.SYNC_MAX_PRODUCTS);
+    const collection = { ...result, products };
+    let decision = catalogCollectionDecision(collection, env.SYNC_MAX_PRODUCTS);
+    const nativeProductLimit = Math.min(env.SYNC_MAX_PRODUCTS, NATIVE_CATALOG_GRID_MAX_PRODUCTS);
+    if (!decision.accepted && isNativeGridCandidate(collection)
+      && rawExpectedTotal !== null && rawExpectedTotal > 0 && rawExpectedTotal <= nativeProductLimit
+      && deadline - Date.now() >= NATIVE_CATALOG_GRID_TIMEOUT_MS + 30_000) {
+      await page.close().catch(() => undefined);
+      const proof = await collectNativeCatalogGrid(context, task.part_url, {
+        maxProducts: nativeProductLimit,
+        onDiagnostic: ({ event, reason }) => {
+          if (event === "native_grid_inconclusive") {
+            logEvent("catalog_queue_native_grid_inconclusive", { task_id: task.task_id, reason });
+          }
+        }
+      });
+      if (proof) decision = catalogCollectionDecision(collection, env.SYNC_MAX_PRODUCTS, proof.ids);
+      logEvent("catalog_queue_native_grid_checked", {
+        task_id: task.task_id, native_product_count: proof?.ids.length ?? null,
+        native_response_count: proof?.nativeResponseCount ?? null,
+        matched: decision.quality === "native_grid_accepted"
+      });
+    }
+    // A product can change prices between the collection of two filtered parts.
+    const reconciliationEligible = decision.reconciliationEligible && !new URL(task.part_url).searchParams.has("prices");
     const status = await finishTask(db, task, {
       complete: decision.accepted, expectedTotal: result.expectedTotal,
       collectedCount: products.length, pagesCount: result.pages, error: decision.issue,
       rateLimited: result.rateLimited, retryAfterSeconds: result.retryAfterSeconds,
-      completionTotal: decision.completionTotal, reconciliationEligible: decision.reconciliationEligible
+      completionTotal: decision.completionTotal, reconciliationEligible
     });
     logEvent("catalog_queue_task_finished", {
       task_id: task.task_id, cycle_id: task.cycle_id, status, saved, collected: products.length,
@@ -141,13 +173,16 @@ async function collectTask(
       visible_total: result.visibleTotal ?? null, completion_total: decision.completionTotal,
       pages: result.pages, mode: result.mode,
       termination_reason: result.terminationReason, completion_quality: decision.quality,
-      reconciliation_eligible: decision.reconciliationEligible, coverage: decision.coverage, issue: decision.issue
+      reconciliation_eligible: reconciliationEligible, coverage: decision.coverage, issue: decision.issue
     });
-    return { wroteProducts: saved > 0, rateLimited: result.rateLimited ?? false };
+    return result.rateLimited ?? false;
   } catch (error) {
-    const rateLimited = error instanceof AboutYouRateLimitError;
+    const rateLimited = error instanceof AboutYouRateLimitError || error instanceof NativeCatalogRateLimitError;
     const message = safeError(error);
-    const status = await finishTask(db, task, { error: message, rateLimited }).catch((finishError) => {
+    const status = await finishTask(db, task, {
+      error: message, rateLimited, expectedTotal: rawExpectedTotal,
+      retryAfterSeconds: error instanceof NativeCatalogRateLimitError ? error.retryAfterSeconds : null
+    }).catch((finishError) => {
       logEvent("catalog_queue_finish_failed", { task_id: task.task_id, error: safeError(finishError) });
       return "finish_failed";
     });
@@ -155,10 +190,27 @@ async function collectTask(
       task_id: task.task_id, cycle_id: task.cycle_id, status, rate_limited: rateLimited,
       expected_total: rawExpectedTotal, visible_total: visibleTotal, completion_total: null, error: message
     });
-    return { wroteProducts: false, rateLimited };
+    return rateLimited;
   } finally {
     if (heartbeat) clearInterval(heartbeat);
     await context?.close().catch(() => undefined);
+  }
+}
+
+async function refreshCatalogItemsReadModel(db: QueueDb): Promise<void> {
+  try {
+    const { error } = await db.rpc("cleanup_price_history");
+    if (error) logEvent("catalog_price_history_cleanup_failed", { error: safeError(error) });
+  } catch (error) {
+    logEvent("catalog_price_history_cleanup_failed", { error: safeError(error) });
+  }
+
+  try {
+    const { data: version, error } = await db.rpc("request_catalog_items_read_refresh");
+    if (error) logEvent("catalog_read_model_refresh_request_failed", { error: safeError(error) });
+    else logEvent("catalog_read_model_refresh_requested", { requested_version: version });
+  } catch (error) {
+    logEvent("catalog_read_model_refresh_request_failed", { error: safeError(error) });
   }
 }
 

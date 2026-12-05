@@ -30,6 +30,7 @@ function harness(overrides: Record<string, unknown> = {}) {
   };
   const context = {
     STATE: state, Uint8Array, AbortController, setTimeout, clearTimeout,
+    TextDecoder,
     DIRECT_REQUEST_TIMEOUT_MS: 10, DIRECT_ALL_MAX_PAGES: 200, MAX_TRAVERSAL_NODES: 100_000,
     AUTOMATION_MODE: false, recordDiagnostic: vi.fn(),
     parseInitialState: vi.fn(), scanCards: vi.fn(), sleep: async () => {},
@@ -42,13 +43,26 @@ function harness(overrides: Record<string, unknown> = {}) {
   const api = runInNewContext([
     implementation("collectStreamItems"), implementation("isNonProductDecoration"), implementation("collectProductTiles"),
     implementation("observeVisibleTotal"), implementation("resetVisibleTotalTracking"), implementation("loadProductsFast"),
-    implementation("collectionSnapshot"), implementation("fetchWithTimeout"),
-    "({ collectStreamItems, observeVisibleTotal, resetVisibleTotalTracking, loadProductsFast, collectionSnapshot, fetchWithTimeout })"
+    implementation("recordStreamTotalMismatch"),
+    implementation("collectionSnapshot"), implementation("fetchWithTimeout"), implementation("decodeGrpcWebResponse"),
+    "({ collectStreamItems, observeVisibleTotal, resetVisibleTotalTracking, loadProductsFast, collectionSnapshot, fetchWithTimeout, decodeGrpcWebResponse })"
   ].join("\n"), context);
   return { state, context, api };
 }
 
 describe("userscript stream reliability", () => {
+  it("only corroborates a browser response with a complete data frame and terminal success trailer", () => {
+    const { api } = harness();
+    const body = [0, 0, 0, 0, 1, 42];
+    const trailer = (status: number) => {
+      const payload = new TextEncoder().encode(`grpc-status: ${status}\r\n`);
+      return [128, 0, 0, 0, payload.length, ...payload];
+    };
+    expect(api.decodeGrpcWebResponse(Uint8Array.from([...body, ...trailer(0)]), true)).toEqual(new Uint8Array([42]));
+    for (const invalid of [body, [...body, ...trailer(7)], [...trailer(0), ...body], [...body, ...trailer(0).slice(0, -1)]]) {
+      expect(() => api.decodeGrpcWebResponse(Uint8Array.from(invalid), true)).toThrow();
+    }
+  });
   it("does not report three duplicate pages as exhausted", async () => {
     const fetchPage = vi.fn(async () => ({ items: [{ productTile: { productId: "1" } }], nextState: new Uint8Array([2]) }));
     const { api, state } = harness({ fetchNextProductStreamPage: fetchPage });
@@ -73,6 +87,30 @@ describe("userscript stream reliability", () => {
     expect(fetchPage).not.toHaveBeenCalled();
     expect(api.collectionSnapshot().complete).toBe(true);
     expect(api.collectionSnapshot().terminationReason).toBe("target-reached");
+  });
+  it("waits for the initial network response when the page only embeds a total", async () => {
+    const fetchNextProductStreamPage = vi.fn(async () => ({ items: [], nextState: new Uint8Array() }));
+    const wait = vi.fn(async () => {}).mockImplementationOnce(async () => {
+      state.stream.nextState = new Uint8Array([1]);
+      state.stream.networkInitialized = true;
+    });
+    const { api, state } = harness({ fetchNextProductStreamPage, sleep: wait });
+    state.stream.networkInitialized = false;
+    state.stream.nextState = new Uint8Array();
+    await api.loadProductsFast(10);
+    expect(wait).toHaveBeenCalled();
+    expect(fetchNextProductStreamPage).toHaveBeenCalledTimes(1);
+    expect(api.collectionSnapshot().terminationReason).toBe("stream-exhausted");
+  });
+  it("recognizes a decoded single-page stream with a count mismatch", async () => {
+    const fetchNextProductStreamPage = vi.fn();
+    const { api, state } = harness({ fetchNextProductStreamPage });
+    state.stream.nextState = new Uint8Array();
+    await api.loadProductsFast(10);
+    expect(fetchNextProductStreamPage).not.toHaveBeenCalled();
+    expect(api.collectionSnapshot()).toMatchObject({
+      terminationReason: "stream-exhausted", sourceCountMismatch: true, complete: false
+    });
   });
   it("does not retry rate-limited stream requests", async () => {
     const error = Object.assign(new Error("HTTP 429"), { status: 429 });

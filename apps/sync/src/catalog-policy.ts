@@ -3,7 +3,7 @@ import type { CollectionResult } from "@catalog/aboutyou-provider";
 export type CatalogCollectionDecision = {
   accepted: boolean;
   reconciliationEligible: boolean;
-  quality: "exact" | "coverage_accepted" | "visible_total_accepted" | "rejected";
+  quality: "exact" | "coverage_accepted" | "visible_total_accepted" | "native_grid_accepted" | "rejected";
   coverage: number | null;
   completionTotal: number | null;
   issue: string | null;
@@ -11,9 +11,16 @@ export type CatalogCollectionDecision = {
 
 export const CATALOG_ACCEPTED_COVERAGE = 0.99;
 
+export function isNativeGridCandidate(result: CollectionResult): boolean {
+  return result.mode === "direct-stream" && result.terminationReason === "stream-exhausted" &&
+    result.sourceCountMismatch === true && !result.rateLimited && result.normalizationRejected === 0;
+}
+
 // A near-complete result is accepted only when the direct stream explicitly
 // reached its natural end. Timeout/stall/fallback results must remain retryable.
-export function catalogCollectionDecision(result: CollectionResult, limit: number): CatalogCollectionDecision {
+export function catalogCollectionDecision(
+  result: CollectionResult, limit: number, nativeGridIds?: readonly string[]
+): CatalogCollectionDecision {
   const coverage = result.expectedTotal && result.expectedTotal > 0
     ? result.products.length / result.expectedTotal
     : null;
@@ -50,6 +57,22 @@ export function catalogCollectionDecision(result: CollectionResult, limit: numbe
       completionTotal: visibleTotal,
       issue: null
     };
+  }
+  if (nativeGridIds && isNativeGridCandidate(result) && result.products.length > 0) {
+    const nativeIds = new Set(nativeGridIds);
+    const directIds = new Set(result.products.map((product) => product.externalId));
+    if (nativeGridIds.length === nativeIds.size && nativeIds.size === result.products.length &&
+        directIds.size === nativeIds.size &&
+        [...directIds].every((id) => nativeIds.has(id))) {
+      return {
+        accepted: true,
+        reconciliationEligible: false,
+        quality: "native_grid_accepted",
+        coverage,
+        completionTotal: nativeIds.size,
+        issue: null
+      };
+    }
   }
   return rejected(result.error || `Incomplete collection: ${result.products.length}/${result.expectedTotal}.`);
 }

@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { PRODUCT_DETAIL_PARSER_VERSION, ProductSchema, cents, isAllowedAboutYouUrl, normalizeColor, normalizeColorShade, type Product } from "@catalog/shared";
 export { PRODUCT_DETAIL_PARSER_VERSION } from "@catalog/shared";
 export { fetchProductDetail, type ProductDetailNetworkEvent } from "./product-detail-page";
+export { collectNativeCatalogGrid, NativeCatalogRateLimitError, NATIVE_CATALOG_GRID_MAX_PRODUCTS, NATIVE_CATALOG_GRID_TIMEOUT_MS, type NativeCatalogGridDiagnosticEvent, type NativeCatalogGridOptions, type NativeCatalogGridResult, type NativeProductStreamMethod } from "./native-catalog-grid";
 
 const PRODUCT_STREAM_PATH = "aysa_api.services.category_page.v1.stream.CategoryStreamService/GetProductStreamV2";
 export const PRODUCT_DETAIL_ENDPOINT = "aysa_api.services.article_detail_page.v1.ArticleDetailService/GetProductBulk";

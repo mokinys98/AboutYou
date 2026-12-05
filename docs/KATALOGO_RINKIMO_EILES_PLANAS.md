@@ -1,5 +1,7 @@
 # Katalogo rinkimo eilė
 
+[Produkcinės patikros eiga ir sprendimų medis](KATALOGO_RINKIMO_SPRENDIMU_MEDIS.md).
+
 Įgyvendinta katalogo eilė su ciklais, dalimis, lease apsauga ir idempotentišku paketų saugojimu. Produkcinis užbaigimas dar nepatvirtintas: 2026-10-18 gyvoje DB daug įjungtų dalių baigėsi `blocked` dėl srauto `expectedTotal` neatitikimo.
 
 ## Veikimas

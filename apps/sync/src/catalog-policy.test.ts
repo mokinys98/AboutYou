@@ -68,6 +68,22 @@ describe("catalog coverage before disappearance reconciliation", () => {
     expect(catalogCollectionDecision({ ...sample, visibleTotal: 942 }, 1_000).accepted).toBe(false);
   });
 
+  it("accepts identical IDs from the complete native grid without permitting reconciliation", () => {
+    const sample = result(51, 56, false, "stream-exhausted");
+    const products = sample.products.map((product, index) => ({ ...product, externalId: String(index + 1) }));
+    const ids = products.map((product) => product.externalId).reverse();
+    const candidate = { ...sample, products, normalizationRejected: 0, sourceCountMismatch: true };
+
+    expect(catalogCollectionDecision(candidate, 1_000, ids)).toMatchObject({
+      accepted: true, quality: "native_grid_accepted", completionTotal: 51, reconciliationEligible: false
+    });
+    expect(catalogCollectionDecision(candidate, 1_000, [...ids.slice(1), "different"]).accepted).toBe(false);
+    expect(catalogCollectionDecision(candidate, 1_000, ids.slice(1).concat(ids.slice(1, 2))).accepted).toBe(false);
+    expect(catalogCollectionDecision(candidate, 1_000, ids.concat(ids.slice(0, 1))).accepted).toBe(false);
+    expect(catalogCollectionDecision({ ...candidate, normalizationRejected: 1 }, 1_000, ids).accepted).toBe(false);
+    expect(catalogCollectionDecision({ ...candidate, terminationReason: "timeout" }, 1_000, ids).accepted).toBe(false);
+  });
+
   it("does not accept a capped diagnostic run", () => {
     expect(catalogCollectionIssue(result(50, 15_000), 50)).not.toBeNull();
   });
