@@ -18,7 +18,7 @@ vi.mock("@catalog/aboutyou-provider", () => ({
       super(`HTTP ${status}`);
     }
   },
-  NATIVE_CATALOG_GRID_MAX_PRODUCTS: 800,
+  NATIVE_CATALOG_GRID_MAX_PRODUCTS: 1_800,
   NATIVE_CATALOG_GRID_TIMEOUT_MS: 30_000,
   collectAboutYouTarget: queueMocks.collect,
   collectNativeCatalogGrid: queueMocks.collectNative
@@ -64,14 +64,17 @@ describe("catalog queue retry policy", () => {
     { saved: 0, prices: "", expectedTotal: 56, nativeOutcome: "accepted" },
     { saved: 51, prices: "", expectedTotal: 56, nativeOutcome: "inconclusive" },
     { saved: 0, prices: "", expectedTotal: 592, nativeOutcome: "inconclusive" },
+    { saved: 0, prices: "", expectedTotal: 1704, nativeOutcome: "inconclusive" },
     { saved: 51, prices: "", expectedTotal: 56, nativeOutcome: "changed-total" },
     { saved: 51, prices: "", expectedTotal: 56, nativeOutcome: "replacement-deferred" },
     { saved: 51, prices: "", expectedTotal: 56, nativeOutcome: "compatible-retry" },
     { saved: 51, prices: "", expectedTotal: 56, nativeOutcome: "split-compatible-retry" },
     { saved: 51, prices: "", expectedTotal: 56, nativeOutcome: "rate-limited" },
     { saved: 51, prices: "", expectedTotal: 51, nativeOutcome: "exact-after-native-write" },
-    { saved: 51, prices: "?prices=0-3500", expectedTotal: 51, nativeOutcome: "skipped" }
-  ])("handles native verification '$nativeOutcome' with $saved new writes", async ({ saved, prices, expectedTotal, nativeOutcome }) => {
+    { saved: 51, prices: "?prices=0-3500", expectedTotal: 51, nativeOutcome: "skipped" },
+    { saved: 51, prices: "?brand=tommy-jeans-plus-80543", expectedTotal: 51, nativeOutcome: "skipped", partKey: "brand-80543" },
+    { saved: 51, prices: "?brand=tommy-jeans-plus-80543", expectedTotal: 51, nativeOutcome: "skipped", partKey: "root", reconcile: true }
+  ])("handles native verification '$nativeOutcome' with $saved new writes and query '$prices'", async ({ saved, prices, expectedTotal, nativeOutcome, partKey = "root", reconcile = false }) => {
     const url = "https://www.aboutyou.lt/c/vyrams/aksesuarai/pirstines-87814" + prices;
     const ids = Array.from({ length: 51 }, (_, index) => String(index + 1).padStart(2, "0"));
     const makeProduct = (externalId: string) => ({
@@ -120,7 +123,7 @@ describe("catalog queue retry policy", () => {
         taskClaimed = true;
         return { data: [{
           task_id: "task-1", lease_token: "lease-1", cycle_id: "cycle-1",
-          target_kind: "category", target_label: "Pirštinės", part_url: url, attempt: isRetry ? 2 : 1
+          target_kind: "category", target_label: "Pirštinės", part_key: partKey, part_url: url, attempt: isRetry ? 2 : 1
         }], error: null };
       }
       if (name === "record_catalog_collection_page") return { data: saved, error: null };
@@ -131,7 +134,7 @@ describe("catalog queue retry policy", () => {
 
     if (expectedTotal === 51) expect(queueMocks.collectNative).not.toHaveBeenCalled();
     else expect(queueMocks.collectNative).toHaveBeenCalledWith(context, url, expect.objectContaining({
-      maxProducts: 800, timeoutMs: expectedTotal === 592 ? 59_500 : 30_000
+      maxProducts: 1_800, timeoutMs: expectedTotal === 1704 ? 147_000 : expectedTotal === 592 ? 59_500 : 30_000
     }));
     const usesNative = splitRetry || nativeOutcome === "accepted" || nativeOutcome === "compatible-retry";
     const complete = usesNative || nativeOutcome === "skipped";
@@ -153,7 +156,7 @@ describe("catalog queue retry policy", () => {
     expect(queueMocks.rpc).toHaveBeenCalledWith("finish_catalog_collection_task_with_coverage", expect.objectContaining({
       p_complete: complete, p_expected_total: expectedTotal, p_collected_count: complete ? 51 : 0,
       p_pages_count: usesNative ? 3 : 2,
-      p_completion_total: complete ? 51 : null, p_reconciliation_eligible: false,
+      p_completion_total: complete ? 51 : null, p_reconciliation_eligible: reconcile,
       p_rate_limited: nativeOutcome === "rate-limited", p_retry_after_seconds: nativeOutcome === "rate-limited" ? 4_000 : null
     }));
   });

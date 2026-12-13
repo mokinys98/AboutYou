@@ -3,9 +3,9 @@ import { readFileSync } from "node:fs";
 import { isAllowedAboutYouUrl, type Product } from "@catalog/shared";
 import { normalizeBrowserProduct, type BrowserCatalogProduct } from "./product-normalization";
 
-export const NATIVE_CATALOG_GRID_MAX_PRODUCTS = 800;
+export const NATIVE_CATALOG_GRID_MAX_PRODUCTS = 1_800;
 export const NATIVE_CATALOG_GRID_TIMEOUT_MS = 30_000;
-const NATIVE_CATALOG_GRID_MAX_TIMEOUT_MS = 75_000;
+const NATIVE_CATALOG_GRID_MAX_TIMEOUT_MS = 155_000;
 
 const MAX_CAPTURED_MODULES = 60;
 const MAX_NATIVE_RESPONSE_BYTES = 5 * 1024 * 1024;
@@ -35,7 +35,7 @@ export interface NativeCatalogGridResult {
 export interface NativeCatalogGridOptions {
   /** The collector caps this value at NATIVE_CATALOG_GRID_MAX_PRODUCTS. */
   maxProducts?: number;
-  /** Defaults to 30 seconds. The collector caps this value at 75 seconds. */
+  /** Defaults to 30 seconds. The collector caps this value at 155 seconds. */
   timeoutMs?: number;
   /** Receives bounded diagnostics without product IDs, response bodies, or request credentials. */
   onDiagnostic?: (event: NativeCatalogGridDiagnosticEvent) => void;

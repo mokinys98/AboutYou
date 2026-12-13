@@ -226,8 +226,10 @@ async function collectTask(
       }
       saved += batchResult.saved;
     }
-    // A product can change prices between the collection of two filtered parts.
-    const reconciliationEligible = decision.reconciliationEligible && !new URL(task.part_url).searchParams.has("prices");
+    // Products can move between filtered parts while a cycle is running.
+    const partFilters = new URL(task.part_url).searchParams;
+    const filteredPart = partFilters.has("prices") || (task.part_key !== "root" && partFilters.has("brand"));
+    const reconciliationEligible = decision.reconciliationEligible && !filteredPart;
     const rateLimited = nativeRateLimit !== null || result.rateLimited === true;
     const issue = nativeRateLimit?.message ?? decision.issue;
     const status = await finishTask(db, task, {
