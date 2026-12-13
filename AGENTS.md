@@ -80,6 +80,10 @@ Do not delegate trivial work merely for parallelism.
 Do not let multiple implementation agents edit the same files without explicit ownership boundaries. 
 User instructions always take precedence over this orchestration policy.
 
+# Goal instructions.
+
+If you see that you dont have data or you need to wait, inform an user to whitch time frame you need to wait and stop burining tokens.
+
 # Chat instructions.
 
 When writing instructions for a user always show them in list as TODO 

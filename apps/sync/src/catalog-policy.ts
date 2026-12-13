@@ -10,6 +10,7 @@ export type CatalogCollectionDecision = {
 };
 
 export const CATALOG_ACCEPTED_COVERAGE = 0.99;
+const NATIVE_GRID_MIN_COVERAGE = 0.85;
 
 export function isNativeGridCandidate(result: CollectionResult): boolean {
   return result.mode === "direct-stream" && result.terminationReason === "stream-exhausted" &&
@@ -59,10 +60,11 @@ export function catalogCollectionDecision(
     };
   }
   // The provider proves exact agreement between native response rows and the
-  // rendered grid. Require the same advertised total and preserve coverage
-  // when the storefront selects different products on the second navigation.
+  // rendered grid. Keep an independent floor so matching truncated streams
+  // cannot make a nearly empty grid look like a complete listing.
   if (nativeGrid && isNativeGridCandidate(result) && nativeGrid.expectedTotal === result.expectedTotal &&
-      nativeGrid.products.length > 0 && nativeGrid.products.length >= result.products.length &&
+      nativeGrid.products.length >= Math.ceil(result.expectedTotal * NATIVE_GRID_MIN_COVERAGE) &&
+      nativeGrid.products.length >= result.products.length &&
       nativeGrid.products.length <= result.expectedTotal) {
     return {
       accepted: true,

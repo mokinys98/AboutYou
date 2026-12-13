@@ -63,6 +63,7 @@ describe("catalog queue retry policy", () => {
     { saved: 51, prices: "", expectedTotal: 56, nativeOutcome: "accepted" },
     { saved: 0, prices: "", expectedTotal: 56, nativeOutcome: "accepted" },
     { saved: 51, prices: "", expectedTotal: 56, nativeOutcome: "inconclusive" },
+    { saved: 0, prices: "", expectedTotal: 592, nativeOutcome: "inconclusive" },
     { saved: 51, prices: "", expectedTotal: 56, nativeOutcome: "changed-total" },
     { saved: 51, prices: "", expectedTotal: 56, nativeOutcome: "replacement-deferred" },
     { saved: 51, prices: "", expectedTotal: 56, nativeOutcome: "compatible-retry" },
@@ -129,7 +130,9 @@ describe("catalog queue retry policy", () => {
     await runCatalogQueue(queueEnv());
 
     if (expectedTotal === 51) expect(queueMocks.collectNative).not.toHaveBeenCalled();
-    else expect(queueMocks.collectNative).toHaveBeenCalledWith(context, url, expect.objectContaining({ maxProducts: 800 }));
+    else expect(queueMocks.collectNative).toHaveBeenCalledWith(context, url, expect.objectContaining({
+      maxProducts: 800, timeoutMs: expectedTotal === 592 ? 59_500 : 30_000
+    }));
     const usesNative = splitRetry || nativeOutcome === "accepted" || nativeOutcome === "compatible-retry";
     const complete = usesNative || nativeOutcome === "skipped";
     if (complete) {
