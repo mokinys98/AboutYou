@@ -5,6 +5,7 @@ import { normalizeBrowserProduct, type BrowserCatalogProduct } from "./product-n
 
 export const NATIVE_CATALOG_GRID_MAX_PRODUCTS = 800;
 export const NATIVE_CATALOG_GRID_TIMEOUT_MS = 30_000;
+const NATIVE_CATALOG_GRID_MAX_TIMEOUT_MS = 75_000;
 
 const MAX_CAPTURED_MODULES = 60;
 const MAX_NATIVE_RESPONSE_BYTES = 5 * 1024 * 1024;
@@ -34,7 +35,7 @@ export interface NativeCatalogGridResult {
 export interface NativeCatalogGridOptions {
   /** The collector caps this value at NATIVE_CATALOG_GRID_MAX_PRODUCTS. */
   maxProducts?: number;
-  /** The collector caps this value at NATIVE_CATALOG_GRID_TIMEOUT_MS. */
+  /** Defaults to 30 seconds. The collector caps this value at 75 seconds. */
   timeoutMs?: number;
   /** Receives bounded diagnostics without product IDs, response bodies, or request credentials. */
   onDiagnostic?: (event: NativeCatalogGridDiagnosticEvent) => void;
@@ -131,7 +132,7 @@ async function pageHasChallenge(page: Page): Promise<boolean> {
 }
 
 async function settlesBeforeDeadline(promise: Promise<unknown>, deadline: number): Promise<boolean> {
-  const remaining = deadlineTimeout(deadline, NATIVE_CATALOG_GRID_TIMEOUT_MS);
+  const remaining = deadlineTimeout(deadline, NATIVE_CATALOG_GRID_MAX_TIMEOUT_MS);
   if (remaining <= 0) return false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
@@ -271,7 +272,7 @@ export async function collectNativeCatalogGrid(
     ? Math.min(NATIVE_CATALOG_GRID_MAX_PRODUCTS, Math.max(1, Math.floor(requestedMaxProducts)))
     : NATIVE_CATALOG_GRID_MAX_PRODUCTS;
   const timeoutMs = Number.isFinite(requestedTimeoutMs)
-    ? Math.min(NATIVE_CATALOG_GRID_TIMEOUT_MS, Math.max(1_000, Math.floor(requestedTimeoutMs)))
+    ? Math.min(NATIVE_CATALOG_GRID_MAX_TIMEOUT_MS, Math.max(1_000, Math.floor(requestedTimeoutMs)))
     : NATIVE_CATALOG_GRID_TIMEOUT_MS;
   const deadline = Date.now() + timeoutMs;
   const page = await context.newPage();
@@ -283,6 +284,7 @@ export async function collectNativeCatalogGrid(
   const failedRequestOrdinals = new Set<number>();
   const requestOrdinals = new WeakMap<Request, number>();
   const moduleCandidates = new Set<string>();
+  const decoderByMethod = new Map<NativeProductStreamMethod, string>();
   let rateLimit: NativeRateLimit | null = null;
   const getRateLimit = (): NativeRateLimit | null => rateLimit;
   let invalidObservation = false;
@@ -350,7 +352,11 @@ export async function collectNativeCatalogGrid(
     let decodedResponse: { hasNextState: boolean; products: BrowserCatalogProduct[]; expectedTotal: number | null } | null = null;
     const bytes = Array.from(body);
     body.fill(0);
-    for (const moduleUrl of Array.from(moduleCandidates).reverse()) {
+    const knownDecoder = decoderByMethod.get(method);
+    const candidates = Array.from(moduleCandidates).reverse().filter((url) => url !== knownDecoder);
+    if (knownDecoder) candidates.unshift(knownDecoder);
+    for (const moduleUrl of candidates) {
+      if (Date.now() >= deadline) break;
       try {
         const result = await page.evaluate(async ({ method: responseMethod, responseBytes, candidateUrl }) => {
           const target = window as unknown as {
@@ -367,6 +373,7 @@ export async function collectNativeCatalogGrid(
         if (typeof result?.hasNextState === "boolean" && Array.isArray(result.products) &&
             (result.expectedTotal === null || Number.isSafeInteger(result.expectedTotal))) {
           decodedResponse = result;
+          decoderByMethod.set(method, moduleUrl);
           break;
         }
       } catch { /* another captured service bundle may own the decoder */ }

@@ -125,15 +125,23 @@ async function collectTask(
     const nativeProductLimit = Math.min(env.SYNC_MAX_PRODUCTS, NATIVE_CATALOG_GRID_MAX_PRODUCTS);
     const needsNativeProof = !decision.accepted && isNativeGridCandidate(result)
       && result.expectedTotal !== null && result.expectedTotal > 0 && result.expectedTotal <= nativeProductLimit;
-    if (needsNativeProof && deadline - Date.now() >= NATIVE_CATALOG_GRID_TIMEOUT_MS + 30_000) {
+    // At roughly 32 products per response, larger grids routinely need more
+    // than 30 seconds on the hosted runner. Preserve time to finish the lease.
+    const plannedNativeTimeoutMs = Math.max(NATIVE_CATALOG_GRID_TIMEOUT_MS, 12_000 + Math.ceil((result.expectedTotal ?? 0) / 32) * 2_500);
+    const nativeTimeoutMs = Math.min(plannedNativeTimeoutMs, deadline - Date.now() - 30_000);
+    if (needsNativeProof && nativeTimeoutMs >= NATIVE_CATALOG_GRID_TIMEOUT_MS) {
       await page.close().catch(() => undefined);
       let proof: NativeCatalogGridResult | null = null;
       try {
         proof = await collectNativeCatalogGrid(context, task.part_url, {
           maxProducts: nativeProductLimit,
-          onDiagnostic: ({ event, reason }) => {
+          timeoutMs: nativeTimeoutMs,
+          onDiagnostic: ({ event, reason, requestCount, responseCount, gridProductCount }) => {
             if (event === "native_grid_inconclusive") {
-              logEvent("catalog_queue_native_grid_inconclusive", { task_id: task.task_id, reason });
+              logEvent("catalog_queue_native_grid_inconclusive", {
+                task_id: task.task_id, reason, timeout_ms: nativeTimeoutMs,
+                request_count: requestCount, response_count: responseCount, grid_product_count: gridProductCount
+              });
             }
           }
         });
@@ -162,10 +170,14 @@ async function collectTask(
         }
       }
       logEvent("catalog_queue_native_grid_checked", {
-        task_id: task.task_id, native_product_count: proof?.products.length ?? null,
+        task_id: task.task_id, timeout_ms: nativeTimeoutMs, native_product_count: proof?.products.length ?? null,
         native_response_count: proof?.nativeResponseCount ?? null,
         native_expected_total: proof?.expectedTotal ?? null,
         native_only_count: nativeOnlyCount, replacement_deferred: replacementDeferred, accepted: nativeCollection !== null
+      });
+    } else if (needsNativeProof) {
+      logEvent("catalog_queue_native_grid_inconclusive", {
+        task_id: task.task_id, reason: "insufficient_worker_budget", timeout_ms: nativeTimeoutMs
       });
     }
 

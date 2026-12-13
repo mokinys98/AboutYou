@@ -84,6 +84,17 @@ describe("catalog coverage before disappearance reconciliation", () => {
     expect(catalogCollectionDecision({ ...candidate, terminationReason: "timeout" }, 1_000, proof).accepted).toBe(false);
   });
 
+  it("keeps a minimum coverage when both source streams end prematurely", () => {
+    const candidate = {
+      ...result(1, 100, false, "stream-exhausted"), normalizationRejected: 0, sourceCountMismatch: true
+    };
+    expect(catalogCollectionDecision(candidate, 800, { expectedTotal: 100, products: candidate.products }).accepted).toBe(false);
+    expect(catalogCollectionDecision(candidate, 800, { expectedTotal: 100, products: result(84, 100).products }).accepted).toBe(false);
+    expect(catalogCollectionDecision(candidate, 800, { expectedTotal: 100, products: result(85, 100).products })).toMatchObject({
+      accepted: true, completionTotal: 85, reconciliationEligible: false
+    });
+  });
+
   it("does not accept a capped diagnostic run", () => {
     expect(catalogCollectionIssue(result(50, 15_000), 50)).not.toBeNull();
   });
