@@ -35,6 +35,17 @@ describe("metadata extraction failure policy", () => {
     expect(metadataRunFailed({ ...counts, blocked_schema: 1 }, false)).toBe(true);
   });
 
+  it("allows only bounded confirmed timeout retries after substantial progress", () => {
+    const counts = { claimed: 175, complete: 120, retryable: 6, blocked_schema: 0 };
+    expect(metadataRunFailed(counts, false, 6)).toBe(false);
+    expect(metadataRunFailed(counts, false, 5)).toBe(true);
+    expect(metadataRunFailed(counts, true, 6)).toBe(true);
+    expect(metadataRunFailed({ ...counts, complete: 119 }, false, 6)).toBe(true);
+    expect(metadataRunFailed({ ...counts, complete: 99, retryable: 1 }, false, 1)).toBe(true);
+    expect(metadataRunFailed({ ...counts, complete: 200, retryable: 7 }, false, 7)).toBe(true);
+    expect(metadataRunFailed({ ...counts, blocked_schema: 1 }, false, 6)).toBe(true);
+  });
+
   it("rotates contexts on schedule and opens the circuit after three timeout recoveries", () => {
     const base = {
       attemptsInContext: 99, maxAttemptsInContext: 100, timeoutThresholdReached: false,

@@ -87,6 +87,8 @@ const deadline = startedAt + env.METADATA_SYNC_MAX_RUNTIME_MINUTES * 60_000;
 let rateLimited = false;
 let nextRequestAt = Date.now();
 let systemicFailure = false;
+let queuedTimeouts = 0;
+let refreshRequestFailed = false;
 let timeoutCircuitOpen = false;
 let consecutiveTimeouts = 0;
 let attemptsInContext = 0;
@@ -140,7 +142,18 @@ try {
       let contentType: string | null = null;
       let finalUrl: string | null = null;
       try {
-        const response = await fetchProductDetail(activeContext, claim.product_url);
+        let stage = "navigation";
+        const response = await fetchProductDetail(activeContext, claim.product_url, undefined, {
+          onNetworkEvent(event) {
+            if (event.event === "navigation_finished" && stage === "navigation") stage = "waiting_for_detail";
+            if (event.url?.endsWith("/" + PRODUCT_DETAIL_ENDPOINT)) stage = "detail_" + event.event;
+          },
+          onFailure(_page, error) {
+            if (isProductDetailRequestTimeout(error)) {
+              log("metadata_timeout_stage", { stage, context_generation: contextGeneration, attempts_in_context: attemptsInContext });
+            }
+          }
+        });
         consecutiveTimeouts = 0;
         const status = response.status;
         httpStatus = status;
@@ -265,7 +278,8 @@ try {
           });
         }
         try {
-          await fail(claim, "retryable", code, httpStatus);
+          const recorded = await fail(claim, "retryable", code, httpStatus);
+          if (recorded && isProductDetailRequestTimeout(error)) queuedTimeouts += 1;
         } catch (failError) {
           log("metadata_product_failure_record_failed", {
             external_id: claim.external_id,
@@ -337,6 +351,7 @@ if (counters.complete > 0) {
       requested_version: refreshVersion
     });
   } catch (refreshRequestError) {
+    refreshRequestFailed = true;
     log("catalog_read_model_refresh_request_failed", {
       products_updated: counters.complete,
       error: safeErrorCode(refreshRequestError)
@@ -361,14 +376,21 @@ log("metadata_sync_finished", {
   coverage
 });
 await logBlockedSchemaSummary("after_sync");
-if (metadataRunFailed(counters, rateLimited)) process.exitCode = 1;
+const backlog = (coverage as { retryable?: number } | null)?.retryable;
+const smallBacklog = typeof backlog === "number" && backlog >= 0 && backlog <= 6;
+if (systemicFailure || refreshRequestFailed ||
+    metadataRunFailed(counters, rateLimited, smallBacklog ? queuedTimeouts : 0)) {
+  process.exitCode = 1;
+} else if (queuedTimeouts > 0) {
+  console.warn(`::warning::${queuedTimeouts} product detail requests timed out and were queued for retry. Completed ${counters.complete}.`);
+}
 
 async function fail(
   claim: Claim,
   kind: "rate_limited" | "retryable" | "blocked_schema" | "source_unavailable",
   code: string,
   httpStatus: number | null
-): Promise<void> {
+): Promise<boolean> {
   failureCodes[code] = (failureCodes[code] ?? 0) + 1;
   log("metadata_product_failed", { external_id: claim.external_id, kind, code, http_status: httpStatus });
   const { error } = await db.rpc("fail_product_detail", {
@@ -379,6 +401,7 @@ async function fail(
     p_http_status: httpStatus
   });
   if (error && !String(error.message).includes("lease is missing")) throw error;
+  return !error;
 }
 
 type DiagnosticContext = {

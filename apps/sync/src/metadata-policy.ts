@@ -26,8 +26,12 @@ export function metadataContextAction(input: {
   return input.attemptsInContext >= input.maxAttemptsInContext ? "rotate-scheduled" : "continue";
 }
 
-export function metadataRunFailed(counts: RunCounts, rateLimited: boolean): boolean {
-  return rateLimited || counts.retryable > 0 || counts.blocked_schema > 0;
+export function metadataRunFailed(counts: RunCounts, rateLimited: boolean, queuedTimeouts = 0): boolean {
+  if (rateLimited || counts.blocked_schema > 0) return true;
+  if (counts.retryable === 0) return false;
+  // Only tolerate a small, durably requeued tail after substantial useful work.
+  return queuedTimeouts !== counts.retryable || counts.complete < 100 ||
+    queuedTimeouts > 6 || queuedTimeouts * 20 > counts.complete;
 }
 
 export function classifyMetadataExtraction(
