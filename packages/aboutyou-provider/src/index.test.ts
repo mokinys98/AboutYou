@@ -221,6 +221,44 @@ describe("ABOUT YOU provider", () => {
     ]);
   });
 
+  it("keeps grouped size identities, availability and shop labels across groups", () => {
+    const payload = extractProductDetailPayloadFromHtml(productDetailFixture) as Record<string, any>;
+    const small = { sizeId: 94140101, label: "XS", availability: { $case: "soldOut" } };
+    const tall = { sizeId: 94140102, label: "XS", availability: { $case: "inStock" } };
+    const groups = [
+      { label: "Vidutiniai dydžiai", content: { $case: "sizes", sizes: { sizes: [small] } } },
+      { label: "Dydžiai aukštiems", content: { $case: "sizeRuns", sizeRuns: { sizeRuns: [
+        { sizes: [tall], sizeSource: { type: { $case: "shop" } } }
+      ] } } }
+    ];
+    payload.sizesSection.sizeSelection.type = { $case: "groupedSizes", groupedSizes: { groups } };
+    const result = extractProductDetailFromHtml(htmlForPayload(payload));
+    expect(result.schemaError).toBeNull();
+    expect(result.metadata.sizes).toEqual(["XS"]);
+    expect(result.metadata.sizeOptions).toMatchObject([
+      { externalId: "94140101", group: "Vidutiniai dydžiai", selectable: false },
+      { externalId: "94140102", group: "Dydžiai aukštiems", selectable: true }
+    ]);
+    tall.sizeId = small.sizeId;
+    expect(extractProductDetailFromHtml(htmlForPayload(payload)).schemaError).toBe("duplicate_size_id");
+    groups[0]!.content.$case = "future";
+    expect(extractProductDetailFromHtml(htmlForPayload(payload)).schemaError).toBe("invalid_size_group");
+  });
+
+  it("uses only a matching product or a single named color for missing labels", () => {
+    const payload = extractProductDetailPayloadFromHtml(productDetailFixture) as Record<string, any>;
+    const items = [{ id: 3935028 }, { id: 3927453, colors: [{ name: "Juoda" }] }];
+    payload.productSelectionSection = { type: { $case: "productSelection", productSelection: { items } } };
+    const result = extractProductDetailFromHtml(htmlForPayload(payload));
+    expect(result.schemaError).toBeNull();
+    expect(result.metadata.colorOptions).toMatchObject([
+      { selected: true, label: payload.imagesSection.product.colorLabel },
+      { selected: false, label: "Juoda" }
+    ]);
+    items[1]!.colors = [];
+    expect(extractProductDetailFromHtml(htmlForPayload(payload)).schemaError).toBe("invalid_color_option:1");
+  });
+
   it("supports the oneSize selection used by product 17554552", () => {
     const payload = extractProductDetailPayloadFromHtml(productDetailFixture) as Record<string, any>;
     payload.sizesSection.sizeSelection.type = {

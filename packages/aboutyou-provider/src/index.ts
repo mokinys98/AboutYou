@@ -264,8 +264,11 @@ function extractProductDetailMetadata(payload: Record<string, unknown>): {
       const items = Array.isArray(selection?.items) ? selection.items : [];
       for (const [position, colorItem] of items.entries()) {
         const option = object(colorItem);
-        const label = string(option?.colorLabel).trim();
         const externalId = option?.id === undefined || option?.id === null ? null : String(option.id);
+        const colors = Array.isArray(option?.colors) ? option.colors : [];
+        const label = string(option?.colorLabel).trim() ||
+          (externalId === sourceProductId ? color : "") ||
+          (colors.length === 1 ? string(object(colors[0])?.name).trim() : "");
         if (!option || !label || !externalId) { schemaError ??= `invalid_color_option:${position}`; continue; }
         metadata.colorOptions.push({
           externalId,
@@ -305,16 +308,33 @@ function extractProductDetailMetadata(payload: Record<string, unknown>): {
   const sizeSelection = object(sizesSection?.sizeSelection);
   const sizeType = object(sizeSelection?.type);
   const sizeCase = string(sizeType?.$case);
-  const sizes = extractDisplayedSizes(sizeType, sizeCase);
+  const grouped = sizeCase === "groupedSizes";
+  const sizes = grouped ? [] : extractDisplayedSizes(sizeType, sizeCase);
+  const groupLabels = new Map<unknown, string>();
+  if (grouped) {
+    const groups = object(sizeType?.groupedSizes)?.groups;
+    if (!Array.isArray(groups) || !groups.length) schemaError ??= "invalid_size_groups";
+    for (const group of Array.isArray(groups) ? groups : []) {
+      const label = string(object(group)?.label).trim();
+      const content = object(object(group)?.content);
+      const options = extractDisplayedSizes(content, string(content?.$case));
+      if (!label || !options.length) schemaError ??= "invalid_size_group";
+      for (const option of options) {
+        groupLabels.set(option, label);
+        sizes.push(option);
+      }
+    }
+  }
   mergeUnique(metadata.sizes, sizes.flatMap((item) => {
     const label = string(object(item)?.label).trim();
     return label ? [label] : [];
   }));
 
   if (sizeType) {
-    if (!new Set(["sizes", "sizeRuns", "oneSize"]).has(sizeCase)) {
+    if (!grouped && !new Set(["sizes", "sizeRuns", "oneSize"]).has(sizeCase)) {
       schemaError ??= `unknown_size_type:${sizeCase || "missing"}`;
     }
+    const seenSizeIds = new Set<string>();
     for (const [position, item] of sizes.entries()) {
       const option = object(item);
       const externalId = option?.sizeId === undefined || option?.sizeId === null ? "" : String(option.sizeId);
@@ -325,6 +345,11 @@ function extractProductDetailMetadata(payload: Record<string, unknown>): {
         schemaError ??= `invalid_size_option:${position}`;
         continue;
       }
+      if (seenSizeIds.has(externalId)) {
+        schemaError ??= "duplicate_size_id";
+        continue;
+      }
+      seenSizeIds.add(externalId);
       if (!new Set(["inStock", "soldOut"]).has(availabilityCase)) {
         schemaError ??= `unknown_size_availability:${availabilityCase}`;
       }
@@ -335,7 +360,7 @@ function extractProductDetailMetadata(payload: Record<string, unknown>): {
       metadata.sizeOptions.push({
         externalId,
         label,
-        group: groupResult.group,
+        group: groupLabels.get(item) ?? groupResult.group,
         selected: option.selected === true || option.isSelected === true,
         selectable: availabilityCase === "inStock",
         availability: availabilityCase
@@ -344,6 +369,7 @@ function extractProductDetailMetadata(payload: Record<string, unknown>): {
   }
 
   const productSizes = Array.isArray(product?.sizes) ? product.sizes : [];
+  mergeUnique(metadata.otherSizes, [...groupLabels.values()]);
   mergeUnique(metadata.otherSizes, productSizes.flatMap((item) => {
     const group = extractSizeGroup(object(item)).group;
     return group ? [group] : [];
